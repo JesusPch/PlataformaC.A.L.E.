@@ -10,7 +10,7 @@ import logocvf from "../assets/CVF_2029_SF.png";
 import { HeaderCale, SideBarCale, Dashboard, Navbuttons } from "../styled_components/styled_components.js";
 import ActivitiesContentPage from "./ActivitiesContentScreen.jsx";
 import RequestsContentPage from "./RequestContentScreen.jsx";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import LogoutModal from "../modals/LogoutModal.jsx";
 
 function AdminHomeScreen() {
@@ -23,6 +23,9 @@ function AdminHomeScreen() {
   } = useAdminNavigation();
   
   const strings = StringsCale();
+  const adminRole = sessionStorage.getItem("adminRole") || "admin";
+  const displayedRole =
+    adminRole.toLowerCase() === "admin" ? "Administrador" : adminRole;
 
   return (
     <div className="logged-grid-screen">
@@ -41,7 +44,24 @@ function AdminHomeScreen() {
           <p className="encabezado">{strings.titleApplication}</p>
         </div>
         <div className="header_sup_der">
-          <span className="user_name">nombre_administrador</span>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              lineHeight: 1.25,
+            }}
+          >
+            <span className="user_name">
+              {sessionStorage.getItem("adminName") || "Empleado"}
+            </span>
+            <span>
+              Rol: {displayedRole}
+            </span>
+            <span>
+              No. empleado: {sessionStorage.getItem("adminEmployeeNumber") || "—"}
+            </span>
+          </div>
           <span className="material-symbols-outlined logout-icon" onClick={() => setShowModal(true)} > Logout </span>
         </div>
         <div className="header_centro">

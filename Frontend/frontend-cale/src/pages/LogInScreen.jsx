@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import StringsCale from "../constants/strings.js";
 import {
   HeaderLoginCale,
@@ -17,12 +19,79 @@ import logouas from "../assets/logo_uas.png";
 import logocvf from "../assets/CVF_2029_SF.png";
 import logocei from "../assets/Logo_CEI_SF.png";
 import logocale from "../assets/LOGO_CALE.png";
-import background from "../assets/background_CALE.jpg";
 import { Link } from "react-router-dom";
 import "../styles/login-screen.css";
 
 function LogIn() {
   const strings = StringsCale();
+  const navigate = useNavigate();
+  const [loginRole, setLoginRole] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+
+    if (loginRole !== "administrador") {
+      setError(
+        loginRole === "alumno"
+          ? "El inicio de sesión para alumnos aún no está disponible."
+          : "Selecciona el tipo de cuenta.",
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo: "administrador",
+          no_empleado: identifier.trim(),
+          contraseña: password,
+        }),
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          "El backend respondió HTML en vez de JSON. Reinicia el backend para cargar /api/auth/login y vuelve a intentarlo.",
+        );
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || result.ok !== true || !result.data?.id_usuario) {
+        throw new Error(
+          result.error || "No se pudo iniciar sesión. Revisa tus credenciales.",
+        );
+      }
+
+      sessionStorage.setItem(
+        "adminName",
+        `${result.data.nombre} ${result.data.apellido}`.trim(),
+      );
+      sessionStorage.setItem("adminRole", result.data.rol || "admin");
+      sessionStorage.setItem(
+        "adminEmployeeNumber",
+        result.data.no_empleado || identifier.trim(),
+      );
+      navigate("/logged/admin");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "No se pudo conectar con el servidor.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="grid-container">
       <HeaderLoginCale className="header">
@@ -41,33 +110,70 @@ function LogIn() {
         <CardView className="cardlogin">
           <img src={logocale} alt="logo cale" className="logocale-login" />
           <h4 className="h4-cale">{strings.nameCALE}</h4>
-          <div className="contenedor-toggle-buttons">
-            <span className="tag-alumno">{strings.loginRoleStudent}</span>
-            <ToggleButtonContainer>
-              <InputToggleButton type="checkbox" id="alumnos" />
-              <LabelToggleButton htmlFor="alumnos"></LabelToggleButton>
-            </ToggleButtonContainer>
+          <form className="login-form" onSubmit={handleSubmit}>
+            <div className="contenedor-toggle-buttons">
+              <span className="tag-alumno">{strings.loginRoleStudent}</span>
+              <ToggleButtonContainer>
+                <InputToggleButton
+                  type="radio"
+                  name="loginRole"
+                  id="alumnos"
+                  value="alumno"
+                  checked={loginRole === "alumno"}
+                  onChange={(event) => setLoginRole(event.target.value)}
+                />
+                <LabelToggleButton htmlFor="alumnos"></LabelToggleButton>
+              </ToggleButtonContainer>
 
-            <span className="tag-administracion">
-              {strings.loginRoleAdministrator}
-            </span>
-            <ToggleButtonContainer>
-              <InputToggleButton type="checkbox" id="administrador" />
-              <LabelToggleButton htmlFor="administrador"></LabelToggleButton>
-            </ToggleButtonContainer>
-          </div>
-          <InputFormCale
-            placeholder={strings.placeHolderStudentAccountNumber}
-            className="input"
-          />
-          <InputFormCale
-            type="password"
-            placeholder={strings.placeHolderStudentPassword}
-            className="input"
-          />
-          <ButtonCale className="buttoncale">
-            {strings.loginButtonText}
-          </ButtonCale>
+              <span className="tag-administracion">
+                {strings.loginRoleAdministrator}
+              </span>
+              <ToggleButtonContainer>
+                <InputToggleButton
+                  type="radio"
+                  name="loginRole"
+                  id="administrador"
+                  value="administrador"
+                  checked={loginRole === "administrador"}
+                  onChange={(event) => setLoginRole(event.target.value)}
+                />
+                <LabelToggleButton htmlFor="administrador"></LabelToggleButton>
+              </ToggleButtonContainer>
+            </div>
+            <InputFormCale
+              placeholder={
+                loginRole === "administrador"
+                  ? "No. de empleado"
+                  : strings.placeHolderStudentAccountNumber
+              }
+              className="input"
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              autoComplete="username"
+              required
+            />
+            <InputFormCale
+              type="password"
+              placeholder={strings.placeHolderStudentPassword}
+              className="input"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
+            {error && (
+              <p className="login-error" role="alert">
+                {error}
+              </p>
+            )}
+            <ButtonCale
+              type="submit"
+              className="buttoncale"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Iniciando sesión..." : strings.loginButtonText}
+            </ButtonCale>
+          </form>
           <Link to="/registro" className="iralformularioderegistro">
             <h5>{strings.registerGoToLink}</h5>
           </Link>

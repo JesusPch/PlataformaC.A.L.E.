@@ -35,6 +35,20 @@ Las rutas que reciben datos esperan JSON. En Postman o Thunder Client selecciona
 
 La respuesta normalmente tiene la forma `{ "ok": true, "data": ... }`. Si ocurre un error, los controladores responden con `{ "ok": false, ... }`.
 
+### Login de administrador (solo desarrollo)
+
+`POST /api/auth/login` recibe `tipo: "administrador"`, `no_empleado` y `contraseña`. Valida las credenciales contra el registro de administrador y responde con sus datos públicos, sin devolver la contraseña. No emite token ni crea una sesión y queda deshabilitado cuando `NODE_ENV=production`. Las contraseñas actuales se almacenan en texto directo; este endpoint es únicamente para probar la navegación desde el login y no debe exponerse ni usarse con cuentas reales.
+
+```bash
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tipo": "administrador",
+    "no_empleado": "ADM001",
+    "contraseña": "credencial-de-prueba"
+  }'
+```
+
 ### Comprobación
 
 | Método | Ruta | Descripción |

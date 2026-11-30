@@ -14,7 +14,7 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 | ID | Método y ruta | Estado | Funciones y comportamiento |
 | --- | --- | --- | --- |
 | H1 | `GET /` | Implementado | Comprobar que Express está funcionando. |
-| A1 | `POST /api/auth/login` | Pendiente | Validar inicio de sesión de alumno o administrador y crear una sesión. El backend aún no tiene autenticación. |
+| A1 | `POST /api/auth/login` | Implementado solo para desarrollo | Recibe `{ "tipo": "administrador", "no_empleado": "...", "contraseña": "..." }`. Compara las credenciales con el registro del administrador y devuelve datos públicos, sin contraseña ni token. Deshabilitado cuando `NODE_ENV=production`; no crea una sesión ni protege las demás rutas. |
 | S1 | `POST /api/alumnos` | Implementado | Registrar un alumno con datos personales, `contraseña` y referencia `pdf_registro_key`; por defecto queda `no autorizado`. Ahora, en la misma transacción, crea una fila en `actividad_alumnos` por cada actividad que exista en el catálogo en ese momento. Devuelve el alumno sin la contraseña. |
 | S2 | `GET /api/alumnos` | Implementado | Obtener el listado sin contraseñas. Lo usan las listas administrativas, la búsqueda local del frontend, las peticiones (`estado === "no autorizado"`) y los liberados (`estado === "liberado"`). La API no filtra por estado, busca ni pagina. |
 | S3 | `GET /api/alumnos/:id` | Implementado con limitación | Obtener información del alumno y su `pdf_registro_key`. Incluye entregas únicamente cuando está `autorizado`; en otro estado responde `entregas: []`. No sirve para revisar evidencias de solicitudes aún no autorizadas. |
@@ -38,7 +38,7 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 
 ### Inicio de sesión
 
-Usar A1 enviando el tipo de cuenta (`alumno` o `administrador`), el identificador (`numero_cuenta` o `no_empleado`) y la contraseña. La solicitud/ respuesta y el formato de sesión deben definirse al implementar autenticación. Actualmente las contraseñas se guardan en texto directo y no hay token ni sesión; no usar cuentas reales hasta protegerlas.
+Para desarrollo, el login de administrador usa A1 con `tipo: "administrador"`, `no_empleado` y `contraseña`. Si la API responde `ok: true`, el frontend guarda el nombre para mostrarlo y navega a `/logged/admin`. No se emite token ni se crea una sesión; las rutas/pantallas no quedan protegidas y esto no debe exponerse en producción. El login de alumnos sigue pendiente.
 
 ### Inscripción y revisión de peticiones
 
@@ -68,8 +68,8 @@ Las actividades creadas después con C1 **no se asignan automáticamente a alumn
 
 ### Prioridad de seguridad
 
-1. Implementar A1 y decidir el mecanismo de sesión (por ejemplo, JWT o cookie segura).
-2. Guardar contraseñas con hash, dejar de devolverlas al crear administradores y planear la migración de las contraseñas existentes en texto directo. La creación de alumnos ya excluye la contraseña de su respuesta, pero todavía no la cifra/hash.
+1. Reemplazar el A1 de desarrollo por autenticación segura con hash y sesión/token antes de producción.
+2. Guardar contraseñas con hash y migrar las contraseñas actuales en texto directo. La creación de alumnos excluye su contraseña de la respuesta, pero todavía no la cifra/hash.
 3. Proteger las rutas administrativas de cambio de estado, revisión, catálogo y consultas con autenticación y autorización por rol.
 4. Definir el acceso del frontend a MinIO sin credenciales permanentes.
 
@@ -84,6 +84,16 @@ Las actividades creadas después con C1 **no se asignan automáticamente a alumn
 11. Agregar X3 si la lista grande de liberados requiere filtro/paginación en el servidor.
 
 ## Contratos de solicitud existentes
+
+Login de administrador (solo desarrollo):
+
+```json
+{
+  "tipo": "administrador",
+  "no_empleado": "ADM001",
+  "contraseña": "credencial-de-prueba"
+}
+```
 
 Crear alumno con una referencia MinIO (la contraseña de ejemplo es solo para pruebas):
 
