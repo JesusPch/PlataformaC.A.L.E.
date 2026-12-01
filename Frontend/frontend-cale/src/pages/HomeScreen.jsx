@@ -11,7 +11,7 @@ import ExerciseLogPage from "./ExerciseLogScreen.jsx";
 import HomeContentPage from "./ContentHomeScreen.jsx";
 import RuleContentPage from "./RuleContentScreen.jsx";
 import StringsCale from "../constants/strings.js";
- import { Route, Routes } from "react-router-dom";
+ import { Navigate, Route, Routes } from "react-router-dom";
 import { useStudentNavigation } from "../hooks/useStudentNavigation.js";
 import logouas from "../assets/logo_uas.png";
 import logocvf from "../assets/CVF_2029_SF.png";
@@ -19,6 +19,8 @@ import logocei from "../assets/Logo_CEI_SF.png";
 import logocale from "../assets/LOGO_CALE.png";
 
 function HomeScreen() {
+  const studentId = sessionStorage.getItem("studentId");
+  const studentName = sessionStorage.getItem("studentName") || "Alumno";
   const [showModal, setShowModal] = useState(false);
   const {
     isHomeActive,
@@ -30,6 +32,10 @@ function HomeScreen() {
   } = useStudentNavigation();
 
   const strings = StringsCale();
+
+  if (!studentId) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="logged-grid-screen">
@@ -48,7 +54,7 @@ function HomeScreen() {
           <p className="encabezado">{strings.titleApplication}</p>
         </div>
         <div className="header_sup_der">
-          <span className="user_name">nombre_usuario</span>
+          <span className="user_name">{studentName}</span>
           <span className="material-symbols-outlined iconos" onClick={() => setShowModal(true)} > Logout </span>
         </div>
         <div className="header_centro">

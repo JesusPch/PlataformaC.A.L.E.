@@ -11,7 +11,14 @@ function LogoutModal({ onClose }) {
   const strings = StringsCale();
 
   const handleConfirm = () => {
-    sessionStorage.removeItem("adminName");
+    [
+      "adminName",
+      "adminRole",
+      "adminEmployeeNumber",
+      "studentId",
+      "studentName",
+      "studentAccountNumber",
+    ].forEach((key) => sessionStorage.removeItem(key));
     localStorage.removeItem("token");
     navigate("/");
   };

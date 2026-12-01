@@ -4,11 +4,15 @@ export function useShowStudentList() {
   const [students, setStudents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function fetchStudents() {
+      setIsLoading(true);
+      setError("");
+
       try {
         const response = await fetch("/api/alumnos", {
           signal: controller.signal,
@@ -56,7 +60,9 @@ export function useShowStudentList() {
     fetchStudents();
 
     return () => controller.abort();
-  }, []);
+  }, [refreshVersion]);
 
-  return { students, isLoading, error };
+  const refreshStudents = () => setRefreshVersion((version) => version + 1);
+
+  return { students, isLoading, error, refreshStudents };
 }

@@ -35,12 +35,8 @@ function LogIn() {
     event.preventDefault();
     setError("");
 
-    if (loginRole !== "administrador") {
-      setError(
-        loginRole === "alumno"
-          ? "El inicio de sesión para alumnos aún no está disponible."
-          : "Selecciona el tipo de cuenta.",
-      );
+    if (!loginRole) {
+      setError("Selecciona el tipo de cuenta.");
       return;
     }
 
@@ -50,8 +46,10 @@ function LogIn() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tipo: "administrador",
-          no_empleado: identifier.trim(),
+          tipo: loginRole,
+          ...(loginRole === "administrador"
+            ? { no_empleado: identifier.trim() }
+            : { numero_cuenta: identifier.trim() }),
           contraseña: password,
         }),
       });
@@ -64,23 +62,47 @@ function LogIn() {
       }
 
       const result = await response.json();
+      const identity = result.data;
+      const identityId =
+        loginRole === "administrador"
+          ? identity?.id_usuario
+          : identity?.id_alumno;
 
-      if (!response.ok || result.ok !== true || !result.data?.id_usuario) {
+      if (!response.ok || result.ok !== true || !identityId) {
         throw new Error(
           result.error || "No se pudo iniciar sesión. Revisa tus credenciales.",
         );
       }
 
-      sessionStorage.setItem(
-        "adminName",
-        `${result.data.nombre} ${result.data.apellido}`.trim(),
-      );
-      sessionStorage.setItem("adminRole", result.data.rol || "admin");
-      sessionStorage.setItem(
-        "adminEmployeeNumber",
-        result.data.no_empleado || identifier.trim(),
-      );
-      navigate("/logged/admin");
+      if (loginRole === "administrador") {
+        sessionStorage.removeItem("studentId");
+        sessionStorage.removeItem("studentName");
+        sessionStorage.removeItem("studentAccountNumber");
+        sessionStorage.setItem(
+          "adminName",
+          `${identity.nombre} ${identity.apellido}`.trim(),
+        );
+        sessionStorage.setItem("adminRole", identity.rol || "admin");
+        sessionStorage.setItem(
+          "adminEmployeeNumber",
+          identity.no_empleado || identifier.trim(),
+        );
+        navigate("/logged/admin");
+      } else {
+        sessionStorage.removeItem("adminName");
+        sessionStorage.removeItem("adminRole");
+        sessionStorage.removeItem("adminEmployeeNumber");
+        sessionStorage.setItem("studentId", String(identity.id_alumno));
+        sessionStorage.setItem(
+          "studentName",
+          `${identity.nombre} ${identity.apellido}`.trim(),
+        );
+        sessionStorage.setItem(
+          "studentAccountNumber",
+          identity.numero_cuenta || identifier.trim(),
+        );
+        navigate("/logged/alumnos");
+      }
     } catch (requestError) {
       setError(
         requestError instanceof Error

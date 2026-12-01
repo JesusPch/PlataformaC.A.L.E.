@@ -117,7 +117,7 @@ function StringsCale() {
     deleteDateTitle: "¿Eliminar fecha?",
     acceptRequestTitle: "¿Aceptar petición de registro?",
     rejectRequestTitle: "¿Rechazar petición de registro?",
-    rejectReasonPlaceholder: "Motivo de motivo",
+    rejectReasonPlaceholder: "Escribe el motivo del rechazo...",
     btnAccept: "Aceptar",
     btnReject: "Rechazar",
     altImgGifCale: "Gif tutorial de como usar Ilovepdf",
