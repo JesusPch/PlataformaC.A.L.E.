@@ -22,7 +22,7 @@ function RequestsContent() {
   const [activeModal, setActiveModal] = useState(null);
   const [selectedStudentId, setSelectedStudentId] = useState(null);
 
-  const { students, isLoading, error } = useShowStudentList();
+  const { students, isLoading, error, refreshStudents } = useShowStudentList();
 
   const [search, setSearch] = useState('');
 
@@ -111,14 +111,20 @@ function RequestsContent() {
                   <IconButtonCale
                     className="btn-rechazar"
                     aria-label="Rechazar solicitud"
-                    onClick={() => setActiveModal("reject")}
+                    onClick={() => {
+                      setSelectedStudentId(student.id);
+                      setActiveModal("reject");
+                    }}
                   >
                     <span className="material-symbols-outlined actions-icons">close</span>
                   </IconButtonCale>
                   <IconButtonCale
                     className="btn-aceptar"
                     aria-label="Aceptar solicitud"
-                    onClick={() => setActiveModal("accept")}>
+                    onClick={() => {
+                      setSelectedStudentId(student.id);
+                      setActiveModal("accept");
+                    }}>
                     <span className="material-symbols-outlined actions-icons">check</span>
                   </IconButtonCale>
                 </div>
@@ -170,10 +176,24 @@ function RequestsContent() {
           </ListRowContainerCale>
         </ListContainerCale>
         {activeModal === "accept" && (
-          <AcceptRequestModal onClose={() => setActiveModal(null)} />
+          <AcceptRequestModal
+            studentId={selectedStudentId}
+            onClose={() => setActiveModal(null)}
+            onAccepted={() => {
+              refreshStudents();
+              setActiveModal(null);
+            }}
+          />
         )}
         {activeModal === "reject" && (
-          <RejectRequestModal onClose={() => setActiveModal(null)} />
+          <RejectRequestModal
+            studentId={selectedStudentId}
+            onClose={() => setActiveModal(null)}
+            onRejected={() => {
+              refreshStudents();
+              setActiveModal(null);
+            }}
+          />
         )}
         {activeModal === "delete" && (
           <DeleteStudentModal onClose={() => setActiveModal(null)} />

@@ -1,8 +1,8 @@
 const { Router } = require('express');
-const { iniciarSesionAdmin } = require('../Controllers/auth.controller');
+const { iniciarSesion } = require('../Controllers/auth.controller');
 
 const router = Router();
 
-router.post('/login', iniciarSesionAdmin);
+router.post('/login', iniciarSesion);
 
 module.exports = router;

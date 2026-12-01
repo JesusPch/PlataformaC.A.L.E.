@@ -123,7 +123,7 @@ const crearAlumno = async (req, res) => {
 const obtenerAlumnos = async (req, res) => {
   try {
     const alumnos = await Alumno.findAll({
-      attributes: { exclude: ['contraseña'] }
+      attributes: { exclude: ['contraseña', 'motivo_rechazo'] }
     });
     res.json({ ok: true, data: alumnos });
   } catch (error) {
@@ -136,7 +136,7 @@ const obtenerAlumnoPorId = async (req, res) => {
   try {
     const { id } = req.params;
     const alumno = await Alumno.findByPk(id, {
-      attributes: { exclude: ['contraseña'] }
+      attributes: { exclude: ['contraseña', 'motivo_rechazo'] }
     });
 
     if (!alumno) {
@@ -238,7 +238,22 @@ const obtenerRecibo = async (req, res) => {
 const cambiarEstadoAlumno = async (req, res) => {
   try {
     const { id } = req.params;
-    const { estado } = req.body; // 'no autorizado', 'autorizado', 'liberado'
+    const { estado, motivo_rechazo } = req.body || {};
+    const estadosPermitidos = ['no autorizado', 'autorizado', 'rechazado', 'liberado'];
+
+    if (!estadosPermitidos.includes(estado)) {
+      return res.status(400).json({ ok: false, message: 'El estado indicado no es válido' });
+    }
+
+    const motivoLimpio = typeof motivo_rechazo === 'string'
+      ? motivo_rechazo.trim()
+      : '';
+    if (estado === 'rechazado' && !motivoLimpio) {
+      return res.status(400).json({
+        ok: false,
+        message: 'Debes indicar el motivo del rechazo'
+      });
+    }
 
     const alumno = await Alumno.findByPk(id);
     if (!alumno) {
@@ -247,6 +262,7 @@ const cambiarEstadoAlumno = async (req, res) => {
 
     // PostgreSQL puede ejecutar el trigger configurado cuando el estado pasa a autorizado.
     alumno.estado = estado;
+    alumno.motivo_rechazo = estado === 'rechazado' ? motivoLimpio : null;
     if (estado === 'liberado') {
       alumno.fecha_liberacion = new Date();
     }

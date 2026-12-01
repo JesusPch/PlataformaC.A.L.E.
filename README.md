@@ -34,15 +34,21 @@ Se requiere Docker Engine y Docker Compose. Este entorno ejecuta PostgreSQL y Mi
    Compose inicia PostgreSQL y MinIO, conserva sus datos en volúmenes Docker e inicializa el bucket `pdf-registro`.
    Si ya tienes un MinIO iniciado por separado en los puertos `9000` o `9004`, detén ese contenedor antes de iniciar Compose o cambia `MINIO_API_PORT`/`MINIO_CONSOLE_PORT` en el `.env` de la raíz y `MINIO_PORT` en `Backend/.env`. Compose crea su propio volumen `minio_data`; no importa automáticamente los archivos del contenedor anterior.
 
-3. Esperar a que PostgreSQL indique `healthy` y después iniciar el backend:
+3. Esperar a que PostgreSQL indique `healthy` y aplicar la migración del motivo de rechazo:
+
+       docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < Backend/migrations/20261201_add_motivo_rechazo.sql
+
+   Este paso agrega `motivo_rechazo` a la tabla `alumnos` existente. Si termina correctamente, `psql` muestra `ALTER TABLE` o indica que la columna ya existe. Es seguro ejecutarlo más de una vez. Cada integrante debe ejecutarlo una vez en su propia base local; no es necesario eliminar ni recrear los contenedores o volúmenes.
+
+4. Iniciar el backend:
 
        cd Backend
        npm install
        npm start
 
-   `DB_SYNC=true` hace que Sequelize cree las tablas modeladas que falten en la base `servicio`. Esto no carga datos de prueba ni crea funciones o triggers no definidos en los modelos.
+   `DB_SYNC=true` hace que Sequelize cree las tablas modeladas que falten en la base `servicio`. No agrega columnas a tablas ya existentes, no carga datos de prueba ni crea funciones o triggers no definidos en los modelos.
 
-4. En otra terminal, iniciar el frontend:
+5. En otra terminal, iniciar el frontend:
 
        cd Frontend/frontend-cale
        npm install

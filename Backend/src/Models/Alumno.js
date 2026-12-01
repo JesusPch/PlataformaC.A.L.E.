@@ -37,6 +37,7 @@ const Alumno = sequelize.define('Alumno', {
     type: DataTypes.STRING(30),
     defaultValue: 'no autorizado'
   },
+  motivo_rechazo: DataTypes.TEXT,
   fecha_liberacion: DataTypes.DATEONLY,
   pdf_registro_key: DataTypes.TEXT
 }, {

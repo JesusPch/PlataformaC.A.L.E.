@@ -37,7 +37,7 @@ La respuesta normalmente tiene la forma `{ "ok": true, "data": ... }`. Si ocurre
 
 ### Login de administrador (solo desarrollo)
 
-`POST /api/auth/login` recibe `tipo: "administrador"`, `no_empleado` y `contraseña`. Valida las credenciales contra el registro de administrador y responde con sus datos públicos, sin devolver la contraseña. No emite token ni crea una sesión y queda deshabilitado cuando `NODE_ENV=production`. Las contraseñas actuales se almacenan en texto directo; este endpoint es únicamente para probar la navegación desde el login y no debe exponerse ni usarse con cuentas reales.
+`POST /api/auth/login` recibe credenciales de administrador (`tipo: "administrador"`, `no_empleado`, `contraseña`) o alumno (`tipo: "alumno"`, `numero_cuenta`, `contraseña`). Para alumnos, solo permite el acceso cuando el estado es `autorizado`; si las credenciales son correctas pero la cuenta no está autorizada y tiene `motivo_rechazo`, devuelve ese motivo en el mensaje de error. Responde con datos públicos, sin devolver la contraseña. No emite token ni crea una sesión y queda deshabilitado cuando `NODE_ENV=production`. Las contraseñas actuales se almacenan en texto directo; este endpoint es únicamente para desarrollo y no debe exponerse ni usarse con cuentas reales.
 
 ```bash
 curl -X POST http://localhost:3001/api/auth/login \
@@ -69,10 +69,10 @@ Prefijo: `/api/alumnos`
 | --- | --- | --- |
 | `POST` | `/api/alumnos` | Registra un alumno. El cuerpo puede incluir `numero_cuenta`, `nombre`, `apellido`, `contraseña`, `correo` y, opcionalmente, `edad`, `telefono`, `nivel`, `modalidad`, `estado`, `fecha_liberacion` y `pdf_registro_key`. En una misma transacción, crea una asignación inicial en `actividad_alumnos` por cada actividad existente en `actividad_admin`. La respuesta excluye `contraseña`. |
 | `POST` | `/api/alumnos/recibo` | Recibe `multipart/form-data` con el campo `file`, valida un PDF de hasta 5 MB, lo almacena en MinIO y devuelve su clave en `data.pdf_registro_key`. |
-| `GET` | `/api/alumnos` | Lista los alumnos; excluye `contraseña` de la respuesta. |
-| `GET` | `/api/alumnos/:id` | Obtiene un alumno por su ID y excluye la contraseña. Incluye sus entregas solo si su estado es `autorizado`; en otro estado devuelve `entregas: []`. |
+| `GET` | `/api/alumnos` | Lista los alumnos; excluye `contraseña` y `motivo_rechazo` de la respuesta. |
+| `GET` | `/api/alumnos/:id` | Obtiene un alumno por su ID y excluye la contraseña y el motivo de rechazo. Incluye sus entregas solo si su estado es `autorizado`; en otro estado devuelve `entregas: []`. |
 | `GET` | `/api/alumnos/:id/recibo` | Devuelve el PDF de inscripción asociado al alumno con `Content-Type: application/pdf`. Solo funciona en desarrollo si `ENABLE_LOCAL_RECEIPT_PREVIEW=true` y la solicitud proviene de loopback. |
-| `PATCH` | `/api/alumnos/:id/estado` | Cambia el estado del alumno. Recibe `{ "estado": "autorizado" }`. Si se cambia a `liberado`, también establece `fecha_liberacion`. Al pasar a `autorizado` puede ejecutarse el trigger de PostgreSQL configurado para el proyecto. |
+| `PATCH` | `/api/alumnos/:id/estado` | Cambia el estado a `autorizado`, `no autorizado`, `rechazado` o `liberado`. Para rechazar requiere `{ "estado": "rechazado", "motivo_rechazo": "..." }`. Al cambiar a otro estado, limpia el motivo. Si se cambia a `liberado`, establece `fecha_liberacion`. Al pasar a `autorizado` puede ejecutarse el trigger de PostgreSQL configurado para el proyecto. |
 
 Ejemplo de registro:
 
@@ -92,7 +92,20 @@ El recibo se sube primero a `/api/alumnos/recibo`. Al recibir `data.pdf_registro
 
 Para consultar un recibo en pruebas locales, agrega `ENABLE_LOCAL_RECEIPT_PREVIEW=true` a `Backend/.env` y reinicia el backend. En Thunder Client usa `GET http://localhost:3001/api/alumnos/4/recibo` (reemplaza `4` por el ID real). No envíes body ni credenciales de MinIO. La respuesta es el PDF, no JSON. Esta ruta está deshabilitada en producción y rechaza solicitudes que no sean locales; no la expongas mediante un proxy ni la habilites para uso público antes de implementar autenticación y autorización.
 
-Los valores de estado usados por el código son `no autorizado`, `autorizado` y `liberado`. **Solo un alumno con estado `autorizado` puede acceder a sus actividades y entregas**; con los estados `no autorizado` o `liberado`, las rutas de actividades deniegan el acceso.
+Los valores de estado usados por el código son `no autorizado`, `autorizado`, `rechazado` y `liberado`. El motivo del rechazo se guarda en `motivo_rechazo`. **Solo un alumno con estado `autorizado` puede acceder a sus actividades y entregas**; los demás estados no tienen acceso.
+
+Para rechazar la solicitud del alumno con ID `4`:
+
+```bash
+curl -X PATCH http://localhost:3001/api/alumnos/4/estado \
+  -H "Content-Type: application/json" \
+  -d '{
+    "estado": "rechazado",
+    "motivo_rechazo": "El comprobante no muestra claramente la fecha de pago."
+  }'
+```
+
+Al alumno se le muestra el motivo cuando inicia sesión con sus credenciales. Para agregar la columna a una base local ya existente, ejecuta el script `Backend/migrations/20261201_add_motivo_rechazo.sql`; `DB_SYNC=true` crea tablas faltantes, pero no agrega columnas a tablas existentes.
 
 Para autorizar al alumno con ID `4` y habilitar su acceso:
 
