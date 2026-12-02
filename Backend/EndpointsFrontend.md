@@ -16,7 +16,7 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 | H1 | `GET /` | Implementado | Comprobar que Express está funcionando. |
 | A1 | `POST /api/auth/login` | Implementado solo para desarrollo | Recibe credenciales de administrador (`tipo`, `no_empleado`, `contraseña`) o alumno (`tipo`, `numero_cuenta`, `contraseña`). En alumnos valida que el estado sea `autorizado`; si no lo está y tiene `motivo_rechazo`, muestra ese motivo tras validar sus credenciales. Devuelve datos públicos, sin contraseña ni token. Deshabilitado cuando `NODE_ENV=production`; no crea una sesión ni protege las demás rutas. |
 | S1 | `POST /api/alumnos` | Implementado | Registrar un alumno con datos personales, `contraseña` y referencia `pdf_registro_key`; por defecto queda `no autorizado`. Ahora, en la misma transacción, crea una fila en `actividad_alumnos` por cada actividad que exista en el catálogo en ese momento. Devuelve el alumno sin la contraseña. |
-| S2 | `GET /api/alumnos` | Implementado | Obtener el listado sin contraseñas ni motivos de rechazo. Lo usan las listas administrativas, la búsqueda local del frontend, las peticiones pendientes (`estado === "no autorizado"`) y los liberados (`estado === "liberado"`). La API no filtra por estado, busca ni pagina. |
+| S2 | `GET /api/alumnos` | Implementado | Obtener el listado sin contraseñas ni motivos de rechazo. Lo usan las listas administrativas, la búsqueda local del frontend, las solicitudes de registro (`estado === "no autorizado"` o `estado === "rechazado"`) y los liberados (`estado === "liberado"`). La API no filtra por estado, busca ni pagina. |
 | S3 | `GET /api/alumnos/:id` | Implementado con limitación | Obtener información pública del alumno y su `pdf_registro_key`, sin contraseña ni motivo de rechazo. Incluye entregas únicamente cuando está `autorizado`; en otro estado responde `entregas: []`. No sirve para revisar evidencias de solicitudes aún no autorizadas. |
 | S5 | `GET /api/alumnos/:id/recibo` | Solo pruebas locales | Devuelve el PDF de inscripción desde MinIO. Requiere `ENABLE_LOCAL_RECEIPT_PREVIEW=true`, bloquea el entorno `production` y solo admite conexiones loopback. No usar como acceso de producción sin autenticación y autorización. |
 | S4 | `PATCH /api/alumnos/:id/estado` | Implementado con limitaciones | Cambiar estado a `autorizado`, `no autorizado`, `rechazado` o `liberado`. Para `rechazado`, requiere `motivo_rechazo`; el motivo se borra al cambiar a otro estado. Al liberar, registra `fecha_liberacion`. No comprueba progreso/horas ni verifica que quien llama sea administrador. |
@@ -44,7 +44,7 @@ Para desarrollo, el login de administrador usa A1 con `tipo: "administrador"`, `
 
 1. El frontend sube el recibo PDF directamente a MinIO y obtiene la clave única.
 2. Envía los datos del alumno y la clave en `pdf_registro_key` usando S1. La inscripción queda `no autorizado` y se generan las asignaciones iniciales de actividades del catálogo.
-3. La pestaña “Peticiones” usa S2 y filtra `no autorizado`. Los datos y la referencia del recibo provienen de S3; el PDF se abre directamente desde MinIO mediante el acceso autorizado.
+3. La pestaña “Peticiones” usa S2 y muestra tanto `no autorizado` como `rechazado`; los rechazados permanecen visibles para revisión presencial y pueden autorizarse después. El motivo no aparece en esta lista; la interfaz para consultarlo queda pendiente. Los datos y la referencia del recibo provienen de S2; el PDF se abre directamente desde MinIO mediante el acceso autorizado.
 4. La palomita usa S4 con `{ "estado": "autorizado" }`. La cruz usa S4 con `{ "estado": "rechazado", "motivo_rechazo": "..." }`.
 
 Al rechazar, S4 guarda el estado `rechazado` y un `motivo_rechazo` obligatorio. Para no exponer esa información en las consultas de alumnos sin autenticación, el motivo solo se muestra al intentar iniciar sesión con credenciales correctas; el acceso a actividades sigue limitado a `autorizado`.
@@ -76,7 +76,7 @@ Las actividades creadas después con C1 **no se asignan automáticamente a alumn
 ### Funcionalidad y datos
 
 5. Implementar X1 y X2 para consulta de administrador y peticiones pendientes, incluyendo evidencias de alumnos no autorizados.
-6. Agregar una vista administrativa para consultar solicitudes rechazadas y permitir su revisión posterior.
+6. Agregar en la interfaz administrativa una forma de consultar el motivo de rechazo sin exponerlo en el listado general.
 7. Decidir qué pasa al crear una actividad nueva: asignarla también a alumnos existentes o solo a futuros alumnos.
 8. Agregar horas requeridas al modelo/persistencia de actividades y acordar cómo calcular progreso de actividades/horas y cuándo permitir liberar.
 9. Implementar C3 y C4 definiendo qué pasa con las asignaciones y evidencias al modificar/eliminar una actividad.

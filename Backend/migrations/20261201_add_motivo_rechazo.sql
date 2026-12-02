@@ -1,2 +1,0 @@
-ALTER TABLE alumnos
-ADD COLUMN IF NOT EXISTS motivo_rechazo TEXT;
