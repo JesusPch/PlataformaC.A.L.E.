@@ -72,6 +72,11 @@
   overflow-y: auto;
 }
 
+.requests-content .request-table-rows .request-row,
+.requests-content .request-table-rows .student-row{
+  cursor: auto;
+}
+
 .requests-content .list-top {
   display: flex;
   flex-wrap: wrap;
@@ -168,10 +173,14 @@
   color: var(--color-rojoRechazado);
 }
 
-.requests-content .comprobante-iconos .icono-abrir {
+.requests-content .comprobante-iconos .icono-abrir,
+.requests-content .acciones .ver-motivo {
   display: inline-grid;
   width: 18px;
   height: 18px;
+  justify-content: center;
+  align-content: center;
+  cursor: pointer;
   padding: 2px;
   place-items: center;
   border-radius: 5px;
@@ -195,6 +204,17 @@
   justify-content: center;
   min-width: 0;
   gap: 5px;
+}
+
+.requests-content .acciones .denied-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.requests-content .acciones .denied-status .request-status {
+  font-size: clamp(5px, 1.2vw, 9.5px);
 }
 
 .requests-content .request-status {

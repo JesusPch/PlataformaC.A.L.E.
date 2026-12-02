@@ -18,6 +18,7 @@ import {
 } from "../styled_components/styled_components";
 import { useSetHoursRequired } from "../hooks/useSetHoursRequired";
 import { useShowStudentList } from "../hooks/useShowStudentList";
+import { useAdminActivitiesList } from "../hooks/useAdminActivitiesList";
 import StringsCale from "../constants/strings";
 import DeleteActivityModal from "../modals/DeleteActivityModal";
 import CreateActivitiesModal from "../modals/CreatesActivitiesModal";
@@ -34,6 +35,11 @@ function ActivitiesContent() {
   const { handleSelectStudent, isStudentSelected } = useListStudentSelect();
 
   const { students, isLoading, error } = useShowStudentList();
+  const {
+    activities,
+    isLoading: isLoadingActivities,
+    error: activitiesError,
+  } = useAdminActivitiesList();
 
   const [search, setSearch] = useState("");
 
@@ -51,14 +57,6 @@ function ActivitiesContent() {
       .toLocaleLowerCase()
       .includes(normalizedSearch),
   );
-
-  const activities = [
-    {
-      id: 1,
-      name: "LISTENING | Everyday related topics B2",
-      requiredHours: 0,
-    },
-  ];
 
   return (
     <section className="layout-screen">
@@ -171,67 +169,84 @@ function ActivitiesContent() {
             <span></span>
           </ListHeaderCale>
           <ListRowContainerCale className="activity-rows">
-            {activities.map((activity) => (
-              <ListRowCale key={activity.id}>
-                <span data-label={strings.placeHolderActivityName}>
-                  {activity.name}
-                </span>
-                <div
-                  className="required-hours-select"
-                  data-label={strings.placeHolderActivityRequiredHours}
-                >
-                  <InputSelectCale className="required-hours">
-                    {hourOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </InputSelectCale>
-                  <span
-                    className="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    arrow_drop_down
+            {isLoadingActivities && (
+              <p role="status">Cargando actividades...</p>
+            )}
+            {!isLoadingActivities && activitiesError && (
+              <p role="alert">{activitiesError}</p>
+            )}
+            {!isLoadingActivities &&
+              !activitiesError &&
+              activities.length === 0 && (
+                <p>No hay actividades disponibles.</p>
+              )}
+            {!isLoadingActivities &&
+              !activitiesError &&
+              activities.map((activity) => (
+                <ListRowCale key={activity.id} className="activities-row">
+                  <span data-label={strings.placeHolderActivityName}>
+                    {activity.name}
                   </span>
-                </div>
-                <div
-                  className="modify-activity"
-                  data-label={
-                    strings.placeHolderActivityresourcesRequiredForTheActivity
-                  }
-                >
-                  <div className="view-activity">
-                    <span className="resource-type">Enlace/Archivo</span>
-                    <span
-                      className="material-symbols-outlined btn-link-activity"
-                      aria-label="Eliminar actividad"
-                      onClick={() => setActiveModal("viewPDF")}
-                    >
-                      arrow_outward
-                    </span>
-                  </div>
-                  <div className="btn-modify-activity">
-                    <ModifyActivity 
-                      className="btn-modify"
-                      aria-label="Eliminar actividad"
-                      onClick={() => setActiveModal("modifyActivity")}
-                      >
-                      {strings.btnmodifyActivity}
-                    </ModifyActivity>
-                  </div>
-                </div>
-                <div className="actions-activity" data-label="Acciones">
-                  <DeleteActivityButton
-                    aria-label="Eliminar actividad"
-                    onClick={() => setActiveModal("delete")}
+                  <div
+                    className="required-hours-select"
+                    data-label={strings.placeHolderActivityRequiredHours}
                   >
-                    <span className="material-symbols-outlined actions-icons">
-                      close
+                    <InputSelectCale className="required-hours">
+                      {hourOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </InputSelectCale>
+                    <span
+                      className="material-symbols-outlined"
+                      aria-hidden="true"
+                    >
+                      arrow_drop_down
                     </span>
-                  </DeleteActivityButton>
-                </div>
-              </ListRowCale>
-            ))}
+                  </div>
+                  <div
+                    className="modify-activity"
+                    data-label={
+                      strings.placeHolderActivityresourcesRequiredForTheActivity
+                    }
+                  >
+                    <div className="view-activity">
+                      <span className="resource-type">
+                        {activity.resource
+                          ? "Archivo adjunto"
+                          : activity.description || "Sin recurso adjunto"}
+                      </span>
+                      <span
+                        className="material-symbols-outlined btn-link-activity"
+                        aria-label="Eliminar actividad"
+                        onClick={() => setActiveModal("viewPDF")}
+                      >
+                        arrow_outward
+                      </span>
+                    </div>
+                    <div className="btn-modify-activity">
+                      <ModifyActivity
+                        className="btn-modify"
+                        aria-label="Modificar actividad"
+                        onClick={() => setActiveModal("modifyActivity")}
+                      >
+                        {strings.btnmodifyActivity}
+                      </ModifyActivity>
+                    </div>
+                  </div>
+                  <div className="actions-activity" data-label="Acciones">
+                    <DeleteActivityButton
+                      aria-label="Eliminar actividad"
+                      onClick={() => setActiveModal("delete")}
+                    >
+                      <span className="material-symbols-outlined actions-icons">
+                        close
+                      </span>
+                    </DeleteActivityButton>
+                  </div>
+                </ListRowCale>
+              ))}
           </ListRowContainerCale>
         </ListContainerCale>
       </article>

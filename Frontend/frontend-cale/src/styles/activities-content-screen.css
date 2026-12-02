@@ -96,6 +96,10 @@
   min-width: 690px;
 }
 
+.activities-list .activities-table .activity-rows .activities-row {
+    cursor: auto;
+}
+
 .layout-screen .table-container > div:first-child,
 .layout-screen .table-rows > div {
   min-width: 900px;
