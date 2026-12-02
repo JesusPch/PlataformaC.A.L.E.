@@ -14,6 +14,7 @@ import {
 import AcceptRequestModal from "../modals/AcceptRequestModal.jsx";
 import DeleteStudentModal from "../modals/DeleteStudentModal.jsx";
 import RejectRequestModal from "../modals/RejectRequestModal.jsx";
+import ShowRejectionMessage from "../modals/ShowRejectionMessage.jsx";
 import { useShowStudentList } from "../hooks/useShowStudentList.js";
 import ViewPDF from "../modals/ViewPDFModal";
 
@@ -69,7 +70,7 @@ function RequestsContent() {
               <p>No hay solicitudes por revisar.</p>
             )}
             {!isLoading && !error && registrationRequests.map((student) => (
-              <ListRowCale key={student.id}>
+              <ListRowCale key={student.id} className= "request-row">
                 <span data-label={strings.placeHolderStudentName}>{student.name}</span>
                 <span data-label={strings.placeHolderStudentLastName}>{student.lastName}</span>
                 <span data-label={strings.placeHolderStudentAge}>{student.age}</span>
@@ -110,9 +111,20 @@ function RequestsContent() {
                 </div>
                 <div className="acciones" data-label={strings.columnAdmission}>
                   {student.status === "rechazado" && (
-                    <span className="request-status">
-                      Rechazada: requiere revisión presencial
-                    </span>
+                    <div className="denied-status">
+                      <span className="request-status">
+                        Rechazado: 
+                      </span>
+                      <span className="material-symbols-outlined ver-motivo"
+                        onClick={() => {
+                          setSelectedStudentId(student.id);
+                          setActiveModal("showRejectionMessage");
+                        }
+                      }
+                      >
+                        live_help 
+                      </span>
+                    </div>
                   )}
                   <div className="request-actions">
                     <IconButtonCale
@@ -166,7 +178,7 @@ function RequestsContent() {
               <p>No se encontraron alumnos con esa búsqueda.</p>
             )}
             {!isLoading && !error && filteredStudents.map((student) => (
-              <ListRowCale key={student.id}>
+              <ListRowCale key={student.id} className="student-row">
                 <span data-label={strings.placeHolderStudentName}>{student.name}</span>
                 <span data-label={strings.placeHolderStudentLastName}>{student.lastName}</span>
                 <span data-label={strings.placeHolderStudentAccountNumber}>{student.accountNumber}</span>
@@ -209,6 +221,12 @@ function RequestsContent() {
         {activeModal === "viewPDF" && (
           <ViewPDF
             studentId={selectedStudentId}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+        {activeModal === "showRejectionMessage" && (
+          <ShowRejectionMessage
+            rejectionMessage={students.find(student => student.id === selectedStudentId)?.rejectionReason || "No se proporcionó un motivo de rechazo."}
             onClose={() => setActiveModal(null)}
           />
         )}

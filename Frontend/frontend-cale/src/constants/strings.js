@@ -128,6 +128,8 @@ function StringsCale() {
     createActivity: "Crear",
     btnmodifyActivity: "Modificar",
     placeHolderLink: "Enlace",
+    rejectionTitle: "Motivo del rechazo",
+    rejectionAction: "Debera atenderse de forma presencial en CALE"
   };
 }
 
