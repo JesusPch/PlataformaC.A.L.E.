@@ -35,7 +35,8 @@ const iniciarSesion = async (req, res) => {
         if (motivo) {
           return res.status(403).json({
             ok: false,
-            error: `Tu comprobante no fue aceptado. Motivo: ${motivo}`
+            error: 'Tu comprobante no fue aceptado.',
+            motivo_rechazo: motivo
           });
         }
 
