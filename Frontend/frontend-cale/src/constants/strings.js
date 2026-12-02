@@ -73,6 +73,8 @@ function StringsCale() {
     navActivities: "Actividades",
     navRequests: "Peticiones",
     titleRequests: "Peticiones de Registro",
+    titleStudentsList: "Lista de alumnos",
+    titleActivitiesList: "Lista de actividades",
     titleRegisteredStudents: "Lista de alumnos registrados",
     titleReleasedStudentsList:"Lista de alumnos liberados",
     columnReleaseDate:"Fecha de liberación",

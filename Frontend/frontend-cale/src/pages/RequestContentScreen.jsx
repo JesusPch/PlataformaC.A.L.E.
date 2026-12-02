@@ -34,9 +34,11 @@ function RequestsContent() {
   const registeredStudents = students.filter((student) =>
     student.status === "autorizado" || student.status === "liberado",
   );
+
   const pendingRequests = students.filter(
     (student) => student.status === "no autorizado",
   );
+  
   const filteredStudents = registeredStudents.filter((student) =>
     [student.name, student.lastName, student.accountNumber]
       .join(" ")

@@ -42,14 +42,21 @@ function ActivitiesContent() {
   };
 
   const normalizedSearch = search.trim().toLocaleLowerCase();
-  const matchingStudents = students.filter((student) =>
-    [student.name, student.lastName, student.accountNumber, student.level]
+  const registeredStudents = students.filter((student) =>
+    student.status === "autorizado" || student.status === "liberado",
+  );
+  
+  const pendingRequests = students.filter(
+    (student) => student.status === "no autorizado",
+  );
+  const filteredStudents = registeredStudents.filter((student) =>
+    [student.name, student.lastName, student.accountNumber]
       .join(" ")
       .toLocaleLowerCase()
       .includes(normalizedSearch),
   );
-  const filteredStudents =
-    matchingStudents.length > 0 ? matchingStudents : students;
+  
+  const matchedStudents = filteredStudents.length > 0 ? filteredStudents : students;
 
   const activities = [
     {
@@ -63,7 +70,7 @@ function ActivitiesContent() {
     <section className="layout-screen">
       <article className="student-list">
         <div className="student-list-head">
-          <h2>Lista de alumnos</h2>
+          <h2>{strings.titleStudentsList}</h2>
           <SearchBarContainerCale>
             <SearchIconCale
               className="material-symbols-outlined"
@@ -94,7 +101,7 @@ function ActivitiesContent() {
             </ButtonReleaseCale>
           </ListHeaderCale>
           <ListRowContainerCale className="table-rows">
-            {filteredStudents.map((student) => {
+            {matchedStudents.map((student) => {
               const selected = isStudentSelected(student.id);
               return (
                 <ListRowCale
@@ -143,7 +150,7 @@ function ActivitiesContent() {
 
       <article className="activities-list">
         <div className="activities-list-head">
-          <h2>Lista de actividades</h2>
+          <h2>{strings.titleActivitiesList}</h2>
           <ButtonCale
             className="make-activity"
             onClick={() => setActiveModal('createActivity')}
