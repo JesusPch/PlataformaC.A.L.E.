@@ -69,6 +69,9 @@ function LogIn() {
           : identity?.id_alumno;
 
       if (!response.ok || result.ok !== true || !identityId) {
+        if (loginRole === "alumno" && result.motivo_rechazo) {
+          throw new Error("Debes atenderte de forma presencial en CALE.");
+        }
         throw new Error(
           result.error || "No se pudo iniciar sesión. Revisa tus credenciales.",
         );

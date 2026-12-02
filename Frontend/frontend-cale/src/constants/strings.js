@@ -129,7 +129,7 @@ function StringsCale() {
     btnmodifyActivity: "Modificar",
     placeHolderLink: "Enlace",
     rejectionTitle: "Motivo del rechazo",
-    rejectionAction: "Debera atenderse de forma presencial en CALE"
+    rejectionAction: "Deberá atenderse de forma presencial en CALE"
   };
 }
 

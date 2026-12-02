@@ -123,7 +123,7 @@ const crearAlumno = async (req, res) => {
 const obtenerAlumnos = async (req, res) => {
   try {
     const alumnos = await Alumno.findAll({
-      attributes: { exclude: ['contraseña', 'motivo_rechazo'] }
+      attributes: { exclude: ['contraseña'] }
     });
     res.json({ ok: true, data: alumnos });
   } catch (error) {

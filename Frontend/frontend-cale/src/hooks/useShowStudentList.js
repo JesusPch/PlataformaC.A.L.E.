@@ -37,6 +37,7 @@ export function useShowStudentList() {
             phone_number: student.telefono,
             level: student.nivel,
             status: student.estado,
+            rejectionReason: student.motivo_rechazo || "",
             released: student.estado === "liberado",
             releaseDate: student.fecha_liberacion,
             hasReceipt: Boolean(student.pdf_registro_key),
