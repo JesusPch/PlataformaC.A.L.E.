@@ -105,7 +105,13 @@ curl -X PATCH http://localhost:3001/api/alumnos/4/estado \
   }'
 ```
 
-Al alumno se le muestra el motivo cuando inicia sesión con sus credenciales. Para agregar la columna a una base local ya existente, ejecuta el script `Backend/migrations/20261201_add_motivo_rechazo.sql`; `DB_SYNC=true` crea tablas faltantes, pero no agrega columnas a tablas existentes.
+Al alumno se le muestra el motivo cuando inicia sesión con sus credenciales. En una base nueva, `DB_SYNC=true` crea la columna desde el modelo. Si una base existente no la tiene, ejecuta desde la raíz del proyecto:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS motivo_rechazo TEXT;"'
+```
+
+`DB_SYNC=true` crea tablas faltantes, pero no agrega columnas a tablas existentes.
 
 Para autorizar al alumno con ID `4` y habilitar su acceso:
 

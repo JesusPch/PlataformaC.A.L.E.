@@ -34,9 +34,9 @@ function RequestsContent() {
   const registeredStudents = students.filter((student) =>
     student.status === "autorizado" || student.status === "liberado",
   );
-
-  const pendingRequests = students.filter(
-    (student) => student.status === "no autorizado",
+  const registrationRequests = students.filter(
+    (student) =>
+      student.status === "no autorizado" || student.status === "rechazado",
   );
   
   const filteredStudents = registeredStudents.filter((student) =>
@@ -66,10 +66,10 @@ function RequestsContent() {
           <ListRowContainerCale className="request-table-rows">
             {isLoading && <p role="status">Cargando solicitudes...</p>}
             {!isLoading && error && <p role="alert">{error}</p>}
-            {!isLoading && !error && pendingRequests.length === 0 && (
-              <p>No hay solicitudes pendientes.</p>
+            {!isLoading && !error && registrationRequests.length === 0 && (
+              <p>No hay solicitudes por revisar.</p>
             )}
-            {!isLoading && !error && pendingRequests.map((student) => (
+            {!isLoading && !error && registrationRequests.map((student) => (
               <ListRowCale key={student.id}>
                 <span data-label={strings.placeHolderStudentName}>{student.name}</span>
                 <span data-label={strings.placeHolderStudentLastName}>{student.lastName}</span>
@@ -110,25 +110,32 @@ function RequestsContent() {
                   </div>
                 </div>
                 <div className="acciones" data-label={strings.columnAdmission}>
-                  <IconButtonCale
-                    className="btn-rechazar"
-                    aria-label="Rechazar solicitud"
-                    onClick={() => {
-                      setSelectedStudentId(student.id);
-                      setActiveModal("reject");
-                    }}
-                  >
-                    <span className="material-symbols-outlined actions-icons">close</span>
-                  </IconButtonCale>
-                  <IconButtonCale
-                    className="btn-aceptar"
-                    aria-label="Aceptar solicitud"
-                    onClick={() => {
-                      setSelectedStudentId(student.id);
-                      setActiveModal("accept");
-                    }}>
-                    <span className="material-symbols-outlined actions-icons">check</span>
-                  </IconButtonCale>
+                  {student.status === "rechazado" && (
+                    <span className="request-status">
+                      Rechazada: requiere revisión presencial
+                    </span>
+                  )}
+                  <div className="request-actions">
+                    <IconButtonCale
+                      className="btn-rechazar"
+                      aria-label="Rechazar solicitud"
+                      onClick={() => {
+                        setSelectedStudentId(student.id);
+                        setActiveModal("reject");
+                      }}
+                    >
+                      <span className="material-symbols-outlined actions-icons">close</span>
+                    </IconButtonCale>
+                    <IconButtonCale
+                      className="btn-aceptar"
+                      aria-label="Aceptar solicitud"
+                      onClick={() => {
+                        setSelectedStudentId(student.id);
+                        setActiveModal("accept");
+                      }}>
+                      <span className="material-symbols-outlined actions-icons">check</span>
+                    </IconButtonCale>
+                  </div>
                 </div>
               </ListRowCale>
             ))}
