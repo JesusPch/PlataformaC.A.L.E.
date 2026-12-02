@@ -34,13 +34,17 @@ Se requiere Docker Engine y Docker Compose. Este entorno ejecuta PostgreSQL y Mi
    Compose inicia PostgreSQL y MinIO, conserva sus datos en volúmenes Docker e inicializa el bucket `pdf-registro`.
    Si ya tienes un MinIO iniciado por separado en los puertos `9000` o `9004`, detén ese contenedor antes de iniciar Compose o cambia `MINIO_API_PORT`/`MINIO_CONSOLE_PORT` en el `.env` de la raíz y `MINIO_PORT` en `Backend/.env`. Compose crea su propio volumen `minio_data`; no importa automáticamente los archivos del contenedor anterior.
 
-3. Esperar a que PostgreSQL indique `healthy` y aplicar la migración del motivo de rechazo:
+### Reiniciar la base local desde cero (opcional)
 
-       docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < Backend/migrations/20261201_add_motivo_rechazo.sql
+Para que Sequelize genere las tablas con los modelos actualizados, inicia la base desde cero. Desde la raíz del repositorio, ejecuta:
 
-   Este paso agrega `motivo_rechazo` a la tabla `alumnos` existente. Si termina correctamente, `psql` muestra `ALTER TABLE` o indica que la columna ya existe. Es seguro ejecutarlo más de una vez. Cada integrante debe ejecutarlo una vez en su propia base local; no es necesario eliminar ni recrear los contenedores o volúmenes.
+       cd "/home/pacheco/Escritorio/proyecto cale/PlataformaC.A.L.E."
+       docker compose down -v
+       docker compose up -d
 
-4. Iniciar el backend:
+   Cada integrante debe ajustar la ruta `cd` a la ubicación donde clonó el proyecto. **`docker compose down -v` borra permanentemente los datos locales de PostgreSQL y MinIO**, incluidos alumnos, actividades y PDFs. No lo ejecutes si necesitas conservarlos. Después de `up -d`, espera a que PostgreSQL aparezca como `healthy` en `docker compose ps` y luego inicia el backend. Con `DB_SYNC=true` se crearán las tablas según los modelos. Un `docker compose up -d` normal conserva la base existente; `DB_SYNC` no agrega columnas a tablas ya creadas.
+
+3. Iniciar el backend:
 
        cd Backend
        npm install
@@ -48,7 +52,7 @@ Se requiere Docker Engine y Docker Compose. Este entorno ejecuta PostgreSQL y Mi
 
    `DB_SYNC=true` hace que Sequelize cree las tablas modeladas que falten en la base `servicio`. No agrega columnas a tablas ya existentes, no carga datos de prueba ni crea funciones o triggers no definidos en los modelos.
 
-5. En otra terminal, iniciar el frontend:
+4. En otra terminal, iniciar el frontend:
 
        cd Frontend/frontend-cale
        npm install

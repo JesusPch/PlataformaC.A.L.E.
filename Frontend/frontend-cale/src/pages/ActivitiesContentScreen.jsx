@@ -33,7 +33,7 @@ function ActivitiesContent() {
   const [showCreateActivityModal, setCreateActivityModal] = useState(false);
   const { handleSelectStudent, isStudentSelected } = useListStudentSelect();
 
-  const { students } = useShowStudentList();
+  const { students, isLoading, error } = useShowStudentList();
 
   const [search, setSearch] = useState("");
 
@@ -42,14 +42,15 @@ function ActivitiesContent() {
   };
 
   const normalizedSearch = search.trim().toLocaleLowerCase();
-  const matchingStudents = students.filter((student) =>
+  const authorizedStudents = students.filter(
+    (student) => student.status === "autorizado",
+  );
+  const filteredStudents = authorizedStudents.filter((student) =>
     [student.name, student.lastName, student.accountNumber, student.level]
       .join(" ")
       .toLocaleLowerCase()
       .includes(normalizedSearch),
   );
-  const filteredStudents =
-    matchingStudents.length > 0 ? matchingStudents : students;
 
   const activities = [
     {
@@ -94,7 +95,16 @@ function ActivitiesContent() {
             </ButtonReleaseCale>
           </ListHeaderCale>
           <ListRowContainerCale className="table-rows">
-            {filteredStudents.map((student) => {
+            {isLoading && <p role="status">Cargando alumnos...</p>}
+            {!isLoading && error && <p role="alert">{error}</p>}
+            {!isLoading && !error && filteredStudents.length === 0 && (
+              <p>
+                {authorizedStudents.length === 0
+                  ? "No hay alumnos autorizados."
+                  : "No se encontraron alumnos con esa búsqueda."}
+              </p>
+            )}
+            {!isLoading && !error && filteredStudents.map((student) => {
               const selected = isStudentSelected(student.id);
               return (
                 <ListRowCale

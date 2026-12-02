@@ -190,7 +190,24 @@
 
 .requests-content .acciones {
   display: flex;
-  justify-content: right;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  gap: 5px;
+}
+
+.requests-content .request-status {
+  color: var(--color-rojoRechazado);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.requests-content .request-actions {
+  display: flex;
+  justify-content: flex-end;
   min-width: 0;
   gap: 8px;
 }
@@ -359,14 +376,29 @@
   }
 
   .requests-content .request-table-rows > div .acciones {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(105px, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
+    gap: 8px 10px;
+  }
+
+  .requests-content .acciones .request-status,
+  .requests-content .acciones .request-actions {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .requests-content .acciones .request-status {
+    text-align: left;
+  }
+
+  .requests-content .acciones .request-actions {
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
 
   .requests-content .acciones::before {
-    flex: 0 0 100%;
+    grid-column: 1;
   }
 
   .requests-content .acciones button {

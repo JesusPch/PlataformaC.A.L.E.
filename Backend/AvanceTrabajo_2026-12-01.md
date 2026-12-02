@@ -1,6 +1,6 @@
-# Avance de trabajo — 1 de diciembre de 2026
+  # Avance de trabajo — 1 de diciembre de 2026
 
-Resumen para retomar el trabajo del login de alumnos, autorización de solicitudes y motivo de rechazo.
+Resumen para retomar el trabajo del login de alumnos, autorización de solicitudes, motivo de rechazo y listas administrativas.
 
 ## Implementado
 
@@ -33,38 +33,49 @@ Archivos principales: `src/Controllers/alumno.controller.js`, `Frontend/frontend
 
 Archivo principal: `Frontend/frontend-cale/src/modals/AcceptRequestModal.jsx`.
 
-### Migración de PostgreSQL
+### Listas de solicitudes y alumnos en el panel administrativo
 
-- Se agregó `migrations/20261201_add_motivo_rechazo.sql`:
+- Las solicitudes con estado `no autorizado` aparecen en “Peticiones de Registro”.
+- Las solicitudes con estado `rechazado` permanecen en esa misma lista con la etiqueta “Rechazada: requiere revisión presencial”. El personal puede autorizar el mismo registro una vez atendida la situación presencialmente; no se crea una fila nueva.
+- Al autorizar, el estado cambia a `autorizado`, se limpia el motivo y la fila deja Peticiones. El alumno pasa a la lista de registrados.
+- La lista “Alumnos” de la pantalla “Actividades” ahora muestra solo alumnos con estado `autorizado`. La búsqueda se aplica a esa lista filtrada y ya no vuelve a mostrar otros estados cuando no hay coincidencias.
+- El listado general de alumnos omite `motivo_rechazo`; todavía no hay botón/modal administrativo para consultarlo. El equipo frontend implementará esa vista después.
+- Las actividades asignadas al alumno ya se crean en la inscripción; al autorizar no se vuelve a crear otra asignación.
 
-  ```sql
-  ALTER TABLE alumnos
-  ADD COLUMN IF NOT EXISTS motivo_rechazo TEXT;
-  ```
+Archivos principales: `Frontend/frontend-cale/src/pages/RequestContentScreen.jsx`, `Frontend/frontend-cale/src/pages/ActivitiesContentScreen.jsx` y `Frontend/frontend-cale/src/styles/request-content-screen.css`.
 
-- `DB_SYNC=true` crea tablas faltantes, pero **no agrega columnas a tablas existentes**. Abrir el archivo SQL en el editor tampoco ejecuta la migración.
-- El error `column "motivo_rechazo" does not exist` indica que la migración todavía no se ha aplicado a la base a la que se conecta el backend.
-- El `README.md` de la raíz incluye el comando para aplicarla en el servicio PostgreSQL de Compose, desde la raíz del proyecto:
+### Columna de motivo de rechazo en PostgreSQL
+
+- `DB_SYNC=true` crea tablas faltantes según los modelos, pero **no agrega columnas a tablas existentes**.
+- En una base creada desde cero, la tabla `alumnos` incluye `motivo_rechazo` desde el modelo cuando inicia el backend.
+- Si se conserva una base existente que no tiene la columna, se puede agregar desde la raíz del proyecto con:
 
   ```bash
-  docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < Backend/migrations/20261201_add_motivo_rechazo.sql
+  docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS motivo_rechazo TEXT;"'
   ```
 
-- Cada integrante tiene su propio volumen/base local y debe ejecutar la migración en su PostgreSQL local. No hace falta borrar contenedores ni volúmenes; borrar volúmenes sí puede eliminar datos y recibos.
-- Después de la migración, reiniciar el backend.
+- El archivo `Backend/migrations/20261201_add_motivo_rechazo.sql` y la carpeta `Backend/migrations` se eliminaron. Para bases antiguas se documentó el SQL manual en `README.md` y `Backend/DocumentacionBackend.md`.
+- Reiniciar los servicios con `docker compose down -v` y `docker compose up -d` recrea la base desde cero, pero elimina permanentemente los datos locales de PostgreSQL y MinIO, incluidos los PDFs. Este procedimiento es opcional; no usar si se necesitan conservar datos.
+- El `README.md` indica esperar a que PostgreSQL esté `healthy` antes de iniciar el backend tras recrear la base.
+
+### Reinicio local de PostgreSQL y MinIO
+
+- Durante esta sesión se ejecutó `docker compose down -v` y luego `docker compose up -d`.
+- Docker eliminó y volvió a crear los volúmenes locales de PostgreSQL y MinIO. Los datos y PDFs anteriores de esos volúmenes ya no están disponibles; el bucket `pdf-registro` fue inicializado de nuevo.
+- La consola MinIO quedó disponible en `http://127.0.0.1:9004`.
 
 ## Cómo probar el flujo
 
-1. Levantar PostgreSQL con `docker compose up -d`.
-2. Desde la raíz, aplicar la migración con el comando anterior.
-3. Iniciar o reiniciar el backend desde `Backend` (`npm start`) y el frontend desde `Frontend/frontend-cale` (`npm run dev`).
-4. En el panel administrativo, rechazar una solicitud e ingresar un motivo.
-5. Iniciar sesión como ese alumno con su número de cuenta y contraseña. Debe ver el motivo y no debe entrar al panel de actividades.
-6. Aprobar otra solicitud con la palomita verde. El alumno autorizado debe poder iniciar sesión.
+1. Levantar PostgreSQL y MinIO con `docker compose up -d`; si se usa una base antigua sin la columna, agregarla con el SQL anterior. No es necesario borrar volúmenes para aplicar ese cambio.
+2. Esperar a que PostgreSQL indique `healthy`.
+3. Iniciar el backend desde `Backend` (`npm start`) y el frontend desde `Frontend/frontend-cale` (`npm run dev`).
+4. En el panel administrativo, rechazar una solicitud e ingresar un motivo. La solicitud debe permanecer en Peticiones con la etiqueta de revisión presencial y no aparecer en Actividades.
+5. Autorizar esa misma solicitud. Debe desaparecer de Peticiones, aparecer entre los alumnos registrados y mostrarse en Actividades.
+6. Confirmar que el alumno autorizado puede iniciar sesión. Un alumno rechazado no debe iniciar sesión ni acceder a sus actividades.
 
-Si sigue apareciendo un mensaje genérico, verificar que:
+Si el login no muestra el motivo esperado, verificar que:
 
-- se aplicó la migración a la misma base configurada para el backend;
+- la columna existe en la misma base configurada para el backend;
 - se reinició el backend después del cambio;
 - se rechazó al alumno correcto y se guardó un motivo no vacío;
 - se están usando las credenciales correctas del alumno.
@@ -72,16 +83,16 @@ Si sigue apareciendo un mensaje genérico, verificar que:
 ## Validación realizada
 
 - `npm run build` del frontend: correcto.
-- `npx oxlint` en los archivos de frontend modificados: correcto.
-- `node --check` en controladores/modelo del backend: correcto.
-- Prueba simulada del login: el backend devolvió el motivo para una cuenta no autorizada con motivo existente.
-- **No** se ejecutó la migración ni se probó el flujo contra una base de datos real durante esta sesión.
+- `npm run lint -- src/pages/RequestContentScreen.jsx src/pages/ActivitiesContentScreen.jsx`: correcto; reportó dos advertencias de variables sin uso (`showCreateActivityModal` y `setCreateActivityModal`) en `ActivitiesContentScreen.jsx`.
+- No se modificó el backend durante la implementación de las listas; el comportamiento reutiliza los endpoints existentes de listado y cambio de estado.
+- No se probó el flujo de rechazo y autorización end-to-end en esta sesión.
+- Las comprobaciones previas del backend y la prueba simulada del login están documentadas como validaciones anteriores; no se repitieron hoy.
 - El lint completo del frontend había encontrado un error preexistente en `src/modals/ReleasedStudentListModal.jsx` (hook React llamado condicionalmente), no relacionado con estos cambios.
 
 ## Pendientes para continuar
 
-1. Aplicar y verificar la migración en las bases locales del equipo.
-2. Probar aprobación y rechazo de extremo a extremo con PostgreSQL activo.
-3. La lista de peticiones filtra `no autorizado`; las solicitudes con estado `rechazado` ya no aparecen ahí y todavía no hay una vista administrativa de rechazos anteriores.
+1. En bases existentes, verificar que `alumnos.motivo_rechazo` exista; solo si falta, ejecutar el SQL manual descrito arriba. Las bases nuevas lo crean desde el modelo.
+2. Probar rechazo, permanencia en Peticiones y autorización de extremo a extremo con PostgreSQL activo.
+3. Agregar el botón/modal administrativo para consultar el motivo de rechazo; no se implementó en esta etapa.
 4. `ExerciseLogScreen.jsx` todavía contiene actividades de ejemplo. Conectar esa pantalla a `GET /api/actividades-alumno/alumno/:id_alumno`, disponible solo para alumnos autorizados.
 5. Antes de producción, implementar autenticación/autorización para rutas administrativas, hash de contraseñas y sesiones/tokens. La ruta de cambio de estado y el login actual no deben exponerse como autenticación de producción.
