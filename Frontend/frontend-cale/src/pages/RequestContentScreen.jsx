@@ -166,12 +166,13 @@ function RequestsContent() {
 
       <article className="student-list">
         <div className="list-top">
-          <h2 className="list-title">
-            {studentListView === "registered"
-              ? strings.titleRegisteredStudents
-              : strings.titleStrugglingStudents}
-          </h2>
           <div>
+            <h2 className="list-title">
+              {studentListView === "registered"
+                ? strings.titleRegisteredStudents
+                : strings.titleStrugglingStudents}
+            </h2>
+
             <Navbuttons
               type="button"
               className="btn-registered-students"
