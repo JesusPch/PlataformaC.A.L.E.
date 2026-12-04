@@ -9,12 +9,15 @@ import {
   IconButtonCale,
   SearchBarCale,
   SearchBarContainerCale,
-  SearchIconCale
+  SearchIconCale,
+  Navbuttons,
+  ButtonReleaseCale
 } from "../styled_components/styled_components.js";
 import AcceptRequestModal from "../modals/AcceptRequestModal.jsx";
 import DeleteStudentModal from "../modals/DeleteStudentModal.jsx";
 import RejectRequestModal from "../modals/RejectRequestModal.jsx";
 import ShowRejectionMessage from "../modals/ShowRejectionMessage.jsx";
+import ReleasedStudentListModal from "../modals/ReleasedStudentListModal";
 import { useShowStudentList } from "../hooks/useShowStudentList.js";
 import ViewPDF from "../modals/ViewPDFModal";
 
@@ -22,6 +25,7 @@ function RequestsContent() {
   const strings = StringsCale();
   const [activeModal, setActiveModal] = useState(null);
   const [selectedStudentId, setSelectedStudentId] = useState(null);
+  const [studentListView, setStudentListView] = useState("registered");
 
   const { students, isLoading, error, refreshStudents } = useShowStudentList();
 
@@ -35,11 +39,17 @@ function RequestsContent() {
   const registeredStudents = students.filter((student) =>
     student.status === "autorizado" || student.status === "liberado",
   );
+  const strugglingStudents = students.filter(
+    (student) => student.status === "rezagado",
+  );
   const registrationRequests = students.filter(
     (student) =>
       student.status === "no autorizado" || student.status === "rechazado",
   );
-  const filteredStudents = registeredStudents.filter((student) =>
+  const visibleStudents =
+    studentListView === "registered" ? registeredStudents : strugglingStudents;
+
+  const filteredStudents = visibleStudents.filter((student) =>
     [student.name, student.lastName, student.accountNumber]
       .join(" ")
       .toLocaleLowerCase()
@@ -70,7 +80,7 @@ function RequestsContent() {
               <p>No hay solicitudes por revisar.</p>
             )}
             {!isLoading && !error && registrationRequests.map((student) => (
-              <ListRowCale key={student.id} className= "request-row">
+              <ListRowCale key={student.id} className="request-row">
                 <span data-label={strings.placeHolderStudentName}>{student.name}</span>
                 <span data-label={strings.placeHolderStudentLastName}>{student.lastName}</span>
                 <span data-label={strings.placeHolderStudentAge}>{student.age}</span>
@@ -113,16 +123,16 @@ function RequestsContent() {
                   {student.status === "rechazado" && (
                     <div className="denied-status">
                       <span className="request-status">
-                        Rechazado: 
+                        Rechazado:
                       </span>
                       <span className="material-symbols-outlined ver-motivo"
                         onClick={() => {
                           setSelectedStudentId(student.id);
                           setActiveModal("showRejectionMessage");
                         }
-                      }
+                        }
                       >
-                        live_help 
+                        live_help
                       </span>
                     </div>
                   )}
@@ -156,7 +166,32 @@ function RequestsContent() {
 
       <article className="student-list">
         <div className="list-top">
-          <h2 className="list-title">{strings.titleRegisteredStudents}</h2>
+          <div>
+            <h2 className="list-title">
+              {studentListView === "registered"
+                ? strings.titleRegisteredStudents
+                : strings.titleStrugglingStudents}
+            </h2>
+
+            <Navbuttons
+              type="button"
+              className="btn-registered-students"
+              $active={studentListView === "registered"}
+              aria-pressed={studentListView === "registered"}
+              onClick={() => setStudentListView("registered")}
+            >
+              {strings.btnRegisteredStudents}
+            </Navbuttons>
+            <Navbuttons
+              type="button"
+              className="btn-struggling-students"
+              $active={studentListView === "struggling"}
+              aria-pressed={studentListView === "struggling"}
+              onClick={() => setStudentListView("struggling")}
+            >
+              {strings.btnStrugglingStudents}
+            </Navbuttons>
+          </div>
           <SearchBarContainerCale>
             <SearchIconCale className="material-symbols-outlined" aria-hidden="true">search</SearchIconCale>
             <SearchBarCale type="text" onChange={handleSearch} placeholder={strings.searchStudent} />
@@ -167,14 +202,27 @@ function RequestsContent() {
             <span>{strings.placeHolderStudentName}</span>
             <span>{strings.placeHolderStudentLastName}</span>
             <span>{strings.placeHolderStudentAccountNumber}</span>
+            {studentListView === "registered" && (
+              <ButtonReleaseCale
+                aria-label="Mostrar lista de alumnos liberados"
+                onClick={() => setActiveModal("released")}
+              >
+                {strings.btnShowReleasedStudentsListCale}
+              </ButtonReleaseCale>
+            )}
+            <span></span>
           </ListHeaderCale>
           <ListRowContainerCale className="request-table-rows">
             {isLoading && <p role="status">Cargando alumnos...</p>}
             {!isLoading && error && <p role="alert">{error}</p>}
-            {!isLoading && !error && registeredStudents.length === 0 && (
-              <p>No hay alumnos registrados.</p>
+            {!isLoading && !error && visibleStudents.length === 0 && (
+              <p>
+                {studentListView === "registered"
+                  ? "No hay alumnos registrados."
+                  : "No hay alumnos rezagados."}
+              </p>
             )}
-            {!isLoading && !error && registeredStudents.length > 0 && filteredStudents.length === 0 && (
+            {!isLoading && !error && visibleStudents.length > 0 && filteredStudents.length === 0 && (
               <p>No se encontraron alumnos con esa búsqueda.</p>
             )}
             {!isLoading && !error && filteredStudents.map((student) => (
@@ -182,6 +230,20 @@ function RequestsContent() {
                 <span data-label={strings.placeHolderStudentName}>{student.name}</span>
                 <span data-label={strings.placeHolderStudentLastName}>{student.lastName}</span>
                 <span data-label={strings.placeHolderStudentAccountNumber}>{student.accountNumber}</span>
+                <div
+                  className="release-cell"
+                  data-label={
+                    studentListView === "struggling"
+                      ? strings.btnReincorporateStudentCale
+                      : strings.btnReleasedStudentCale
+                  }
+                >
+                  <ButtonReleaseCale className="btn-release">
+                    {studentListView === "struggling"
+                      ? strings.btnReincorporateStudentCale
+                      : strings.btnReleasedStudentCale}
+                  </ButtonReleaseCale>
+                </div>
                 <div className="acciones" data-label="Acciones">
                   <IconButtonCale
                     className="btn-rechazar"
@@ -229,6 +291,9 @@ function RequestsContent() {
             rejectionMessage={students.find(student => student.id === selectedStudentId)?.rejectionReason || "No se proporcionó un motivo de rechazo."}
             onClose={() => setActiveModal(null)}
           />
+        )}
+        {activeModal === "released" && (
+          <ReleasedStudentListModal onClose={() => setActiveModal(null)} />
         )}
       </article>
     </section>
