@@ -213,8 +213,8 @@ export const Dashboard = styled.nav`
 export const Navbuttons = styled.button`
   display: flex;
   gap: 20px;
-  width: 250px;
-  height: 55px;
+  width: 230px;
+  height: 47px;
   border: none;
   cursor: pointer;
   justify-content: left;

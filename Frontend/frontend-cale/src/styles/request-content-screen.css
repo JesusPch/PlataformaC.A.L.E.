@@ -10,8 +10,8 @@
   display: grid;
   grid-template-rows: repeat(2, minmax(0, 1fr));
   grid-template-areas:
-    "request-list"
-    "student-list";
+    "student-list"
+    "request-list";
   width: auto;
   min-width: 0;
   height: 100%;
@@ -73,7 +73,7 @@
 }
 
 .requests-content .request-table-rows .request-row,
-.requests-content .request-table-rows .student-row{
+.requests-content .request-table-rows .student-row {
   cursor: auto;
 }
 
@@ -85,50 +85,83 @@
   gap: 10px;
 }
 
+.requests-content .student-list .list-top > div {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 5px;
+  gap: 10px;
+}
+
+.requests-content .release-cell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.requests-content .btn-release {
+  min-width: auto;
+  min-height: auto;
+  padding: 6px 15px;
+  border-radius: 8px;
+  background: var(--color-azulUas);
+  font-size: 11px;
+}
+
+.requests-content .request-table > div:first-child > button {
+  justify-self: end;
+  width: auto;
+  border-radius: 8px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.requests-content .list-top .btn-registered-students,
+.requests-content .list-top .btn-struggling-students {
+  font-size: 10px;
+  justify-self: center;
+  align-content:center;
+  border-radius: 10px;
+  width: auto;
+  height: auto;
+  padding: 8px 20px;
+}
+
 .requests-content .list-title {
   color: var(--color-negroBajo);
-  font-size: clamp(1rem, 1.4vw, 1.25rem); /*Titulo de tablas*/
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  /*Titulo de tablas*/
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.requests-content .request-list .request-table > div:first-child,
-.requests-content .request-list .request-table-rows > div {
+.requests-content .request-list .request-table>div:first-child,
+.requests-content .request-list .request-table-rows>div {
   min-width: 1000px;
   grid-template-columns:
-    minmax(80px, 0.9fr)
-    minmax(80px, 0.9fr)
-    minmax(42px, 0.45fr)
-    minmax(85px, 0.9fr)
-    minmax(72px, 0.8fr)
-    minmax(130px, 1.4fr)
-    minmax(85px, 0.9fr)
-    minmax(95px, 1fr)
-    minmax(125px, 1.2fr)
-    minmax(80px, 0.8fr);
+    minmax(80px, 0.9fr) minmax(80px, 0.9fr) minmax(42px, 0.45fr) minmax(85px, 0.9fr) minmax(72px, 0.8fr) minmax(130px, 1.4fr) minmax(85px, 0.9fr) minmax(95px, 1fr) minmax(125px, 1.2fr) minmax(80px, 0.8fr);
 }
 
-.requests-content .student-list .request-table > div:first-child,
-.requests-content .student-list .request-table-rows > div {
+.requests-content .student-list .request-table>div:first-child,
+.requests-content .student-list .request-table-rows>div {
   min-width: 450px;
   grid-template-columns:
-    minmax(90px, 1fr)
-    minmax(90px, 1fr)
-    minmax(120px, 1.2fr)
-    minmax(90px, 0.9fr);
+    minmax(90px, 1fr) minmax(90px, 1fr) minmax(120px, 1.2fr) minmax(90px, 0.9fr);
 }
 
 .requests-content .student-list .request-table-rows {
   min-width: 450px;
 }
 
-.requests-content .request-table > div:first-child {
-  font-size: clamp(10px, 1.5vw, 15px); /*ENCABEZADOS DE TABLAS*/
+.requests-content .request-table>div:first-child {
+  font-size: clamp(10px, 1.5vw, 15px);
+  /*ENCABEZADOS DE TABLAS*/
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.requests-content .student-list .list-top > div {
+.requests-content .student-list .list-top>div {
   flex: 0 1 420px;
   width: min(100%, 420px);
   min-width: 0;
@@ -141,7 +174,7 @@
   font-size: 12px;
 }
 
-.requests-content .request-table-rows > div > span {
+.requests-content .request-table-rows>div>span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -153,7 +186,7 @@
   gap: 4px;
 }
 
-.requests-content .comprobante > span {
+.requests-content .comprobante>span {
   overflow-wrap: anywhere;
 }
 
@@ -188,13 +221,14 @@
   color: var(--color-blanco);
   font-size: 14px;
   font-weight: 500;
+
   &:hover {
-      box-shadow:
-        rgba(17, 17, 26, 0.1) 0px 8px 24px,
-        rgba(17, 17, 26, 0.1) 0px 16px 56px,
-        rgba(17, 17, 26, 0.1) 0px 24px 80px;
-      background: var(--color-doradoClaro);
-    }
+    box-shadow:
+      rgba(17, 17, 26, 0.1) 0px 8px 24px,
+      rgba(17, 17, 26, 0.1) 0px 16px 56px,
+      rgba(17, 17, 26, 0.1) 0px 24px 80px;
+    background: var(--color-doradoClaro);
+  }
 }
 
 .requests-content .acciones {
@@ -251,6 +285,101 @@
   background: var(--color-verdeAprobado);
 }
 
+.released-students-modal {
+  align-items: stretch;
+  gap: 14px;
+  width: 75vh;
+  height: 80vh;
+  max-width: none;
+  padding: 18px;
+  text-align: left;
+}
+
+.released-students-modal .list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.released-students-modal .list-title {
+  min-width: 0;
+  font-size: clamp(13px, 2vw, 18px);
+}
+
+.released-students-modal .search-bar-modal {
+  flex: 0 1 48%;
+  min-width: 0;
+}
+
+.released-students-modal .search-bar-modal input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+}
+
+.released-students-modal .request-table {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  gap: 10px;
+  padding: 10px;
+}
+
+.released-students-modal .request-table>div:first-child,
+.released-students-modal .request-table-rows>div {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr;
+}
+
+.released-students-modal .request-table-rows {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .released-students-modal {
+    width: 96vw;
+    height: 92vh;
+    padding: 12px;
+  }
+
+  .released-students-modal .list-top {
+    gap: 8px;
+  }
+
+  .released-students-modal .search-bar-modal {
+    flex-basis: 48%;
+  }
+
+  .released-students-modal .request-table>div:first-child,
+  .released-students-modal .request-table-rows>div {
+    gap: 5px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .released-students-modal [data-label]::before {
+    content: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .released-students-modal .list-top {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .released-students-modal .search-bar-modal {
+    flex-basis: auto;
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .requests-content {
     margin: 0 3%;
@@ -267,12 +396,12 @@
     font-size: clamp(16px, 1.8vw, 18px);
   }
 
-  .requests-content .student-list .list-top > div {
+  .requests-content .student-list .list-top>div {
     flex-basis: clamp(220px, 34vw, 320px);
     width: clamp(220px, 34vw, 320px);
   }
 
-  .requests-content .request-table > div:first-child > span {
+  .requests-content .request-table>div:first-child>span {
     font-size: 15px;
   }
 }
@@ -307,7 +436,7 @@
     gap: 8px;
   }
 
-  .requests-content .student-list .list-top > div {
+  .requests-content .student-list .list-top>div {
     flex-basis: auto;
     width: 100%;
     max-width: none;
@@ -323,7 +452,7 @@
     border-radius: 12px;
   }
 
-  .requests-content .request-table > div:first-child {
+  .requests-content .request-table>div:first-child {
     display: none;
   }
 
@@ -335,7 +464,7 @@
     overflow-x: hidden;
   }
 
-  .requests-content .request-table-rows > div {
+  .requests-content .request-table-rows>div {
     display: grid;
     grid-auto-flow: row;
     grid-template-columns: minmax(0, 1fr);
@@ -351,8 +480,8 @@
     font-size: 15px;
   }
 
-  .requests-content .request-list .request-table-rows > div,
-  .requests-content .student-list .request-table-rows > div {
+  .requests-content .request-list .request-table-rows>div,
+  .requests-content .student-list .request-table-rows>div {
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -374,7 +503,7 @@
     overflow-wrap: anywhere;
   }
 
-  .requests-content .request-table-rows > div > span[data-label],
+  .requests-content .request-table-rows>div>span[data-label],
   .requests-content .comprobante,
   .requests-content .acciones {
     display: grid;
@@ -385,7 +514,7 @@
     line-height: 1.35;
   }
 
-  .requests-content .comprobante > span,
+  .requests-content .comprobante>span,
   .requests-content .comprobante-iconos {
     grid-column: 2;
     min-width: 0;
@@ -395,7 +524,7 @@
     flex-wrap: wrap;
   }
 
-  .requests-content .request-table-rows > div .acciones {
+  .requests-content .request-table-rows>div .acciones {
     display: grid;
     grid-template-columns: minmax(105px, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
@@ -429,7 +558,7 @@
     height: 32px;
   }
 
-  .requests-content .acciones button + button {
+  .requests-content .acciones button+button {
     margin-left: 4px;
   }
 
@@ -440,15 +569,95 @@
 }
 
 @media (max-width: 380px) {
-  .requests-content .request-table-rows > div {
+  .requests-content .request-table-rows>div {
     padding: 10px;
     font-size: 12px;
   }
 
-  .requests-content .request-table-rows > div > span[data-label],
+  .requests-content .request-table-rows>div>span[data-label],
   .requests-content .comprobante,
   .requests-content .acciones {
     grid-template-columns: minmax(92px, 0.75fr) minmax(0, 1.25fr);
     gap: 8px;
+  }
+}
+
+@media (min-width: 769px) and (max-height: 1000px) {
+  .requests-content {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .requests-content .request-list,
+  .requests-content .student-list {
+    gap: 6px;
+  }
+
+  .requests-content .list-title {
+    font-size: 16px;
+  }
+
+  .requests-content .student-list .list-top input {
+    min-height: 28px;
+    font-size: 11px;
+  }
+
+  .requests-content .request-table {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .requests-content .request-table>div:first-child {
+    gap: 6px;
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  .requests-content .request-table-rows {
+    gap: 6px;
+  }
+
+  .requests-content .request-table-rows>div {
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .requests-content .comprobante {
+    gap: 2px;
+  }
+
+  .requests-content .comprobante-iconos .material-symbols-outlined {
+    font-size: 14px;
+  }
+
+  .requests-content .comprobante-iconos .icono-abrir,
+  .requests-content .acciones .ver-motivo {
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+  }
+
+  .requests-content .acciones {
+    gap: 3px;
+  }
+
+  .requests-content .acciones .denied-status .request-status,
+  .requests-content .request-status {
+    font-size: 9px;
+  }
+
+  .requests-content .request-actions {
+    gap: 5px;
+  }
+
+  .requests-content .acciones button {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .requests-content .acciones .actions-icons {
+    font-size: 13px;
   }
 }

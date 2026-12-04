@@ -16,7 +16,8 @@ import {
   ProgressBar,
   InputSelectCale,
   CardView,
-  StatusCircleCale
+  StatusCircleCale,
+  Navbuttons
 } from "../styled_components/styled_components";
 import { useSetHoursRequired } from "../hooks/useSetHoursRequired";
 import { useShowStudentList } from "../hooks/useShowStudentList";
@@ -25,7 +26,7 @@ import StringsCale from "../constants/strings";
 import DeleteActivityModal from "../modals/DeleteActivityModal";
 import CreateActivitiesModal from "../modals/CreatesActivitiesModal";
 import ModifyActivityModal from "../modals/ModifyActivityModal";
-import ReleasedStudentListModal from "../modals/ReleasedStudentListModal";
+
 import { useListStudentSelect } from "../hooks/useListStudentSelect";
 import ViewPDF from "../modals/ViewPDFModal";
 
@@ -131,6 +132,8 @@ function ActivitiesContent() {
     isStudentSelected,
   } = useListStudentSelect();
 
+  const [activitiesView, setActivitiesView] = useState("admin");
+
   const { students, isLoading, error } = useShowStudentList();
   const [studentDetailsState, setStudentDetailsState] = useState({
     studentId: null,
@@ -176,13 +179,20 @@ function ActivitiesContent() {
     selectedStudentId !== null &&
     studentDetailsState.studentId !== selectedStudentId &&
     !studentDetailsError;
-  const completedActivities =
-    selectedStudentDetails?.entregas?.filter(
-      (delivery) => delivery.estado?.toLocaleLowerCase() === "aprobado",
-    ).length || 0;
-  const assignedActivities = selectedStudentDetails?.entregas?.length || 0;
-  const studentProgress = assignedActivities
-    ? Math.round((completedActivities / assignedActivities) * 100)
+  const adminActivityIds = new Set(
+    activities.map((activity) => String(activity.id)),
+  );
+  const submittedEvidenceCount = new Set(
+    (selectedStudentDetails?.entregas || [])
+      .filter(
+        (delivery) =>
+          delivery.object_key?.trim() &&
+          adminActivityIds.has(String(delivery.id_actividad)),
+      )
+      .map((delivery) => String(delivery.id_actividad)),
+  ).size;
+  const studentProgress = activities.length
+    ? Math.round((submittedEvidenceCount / activities.length) * 100)
     : 0;
 
   useEffect(() => {
@@ -208,8 +218,8 @@ function ActivitiesContent() {
         ) {
           throw new Error(
             result.error ||
-              result.message ||
-              "No se pudo cargar el progreso del alumno.",
+            result.message ||
+            "No se pudo cargar el progreso del alumno.",
           );
         }
 
@@ -309,19 +319,13 @@ function ActivitiesContent() {
           </SearchBarContainerCale>
         </div>
         <ListContainerCale className="table-container">
-          <ListHeaderCale>
+          <ListHeaderCale className="students-header">
             <span>{strings.placeHolderStudentName}</span>
             <span>{strings.placeHolderStudentLastName}</span>
             <span>{strings.placeHolderStudentAccountNumber}</span>
             <span>{strings.placeHolderStudentLevel}</span>
             <span>{strings.placeHolderStudentActivitiesProgress}</span>
             <span>{strings.placeHolderStudentHoursProgress}</span>
-            <ButtonReleaseCale
-              aria-label="Mostrar lista de alumnos liberados"
-              onClick={() => setActiveModal("released")}
-            >
-              {strings.btnShowReleasedStudentsListCale}
-            </ButtonReleaseCale>
           </ListHeaderCale>
           <ListRowContainerCale className="table-rows">
             {isLoading && <p role="status">Cargando alumnos...</p>}
@@ -337,6 +341,7 @@ function ActivitiesContent() {
               const selected = isStudentSelected(student.id);
               return (
                 <ListRowCale
+                  className="students-row"
                   key={student.id}
                   $isSelected={selected}
                   onClick={() => handleSelectStudent(student.id)}
@@ -353,26 +358,27 @@ function ActivitiesContent() {
                   <span data-label={strings.placeHolderStudentLevel}>
                     {student.level}
                   </span>
-                  <div
-                    className="progress-layout"
-                    data-label={strings.placeHolderStudentActivitiesProgress}
-                  >
-                    <span>{student.progress}%</span>
-                    <ProgressContainer>
-                      <ProgressBar progress={student.progress} />
-                    </ProgressContainer>
-                  </div>
+                  {student.progress === null || student.progress === undefined ? (
+                    <span role="alert">Progreso no disponible</span>
+                  ) : (
+                    <div
+                      className="progress-layout"
+                      data-label={strings.placeHolderStudentActivitiesProgress}
+                    >
+                      <span>{student.progress}%</span>
+                      <ProgressContainer>
+                        <ProgressBar progress={student.progress} />
+                      </ProgressContainer>
+                    </div>
+                  )}
                   <span data-label={strings.placeHolderStudentHoursProgress}>
-                    {student.hours}h/20h
+                    {student.hours === null || student.hours === undefined
+                      ? (
+                        <span role="alert">Horas no disponibles</span>
+                      ) : (
+                        `${student.hours}h/20h`
+                      )}
                   </span>
-                  <div
-                    className="release-cell"
-                    data-label={strings.btnReleasedStudentCale}
-                  >
-                    <ButtonReleaseCale className="btn-release">
-                      {strings.btnReleasedStudentCale}
-                    </ButtonReleaseCale>
-                  </div>
                 </ListRowCale>
               );
             })}
@@ -383,19 +389,34 @@ function ActivitiesContent() {
       <article className="activities-list">
         <div className="activities-list-head">
           <h2>{strings.titleActivitiesList}</h2>
-          <ButtonCale
-            className="make-activity"
-            onClick={() => setActiveModal('createActivity')}
-          >
-            {strings.makeActivity}
-          </ButtonCale>
+          <div>
+            <Navbuttons
+              type="button"
+              className="btn-actividades-admin"
+              $active={activitiesView === "admin"}
+              aria-pressed={activitiesView === "admin"}
+              onClick={() => setActivitiesView("admin")}
+            >
+              {strings.btnActAdmin}
+            </Navbuttons>
+            <Navbuttons
+              type="button"
+              className="btn-actividades-alumno"
+              $active={activitiesView === "student"}
+              aria-pressed={activitiesView === "student"}
+              onClick={() => setActivitiesView("student")}
+            >
+              {strings.btnActStudent}
+            </Navbuttons>
+          </div>
         </div>
         <div
-          className={`dinamic-list-div ${
-            selectedStudent ? "has-student-summary" : ""
-          }`}
+          className={`dinamic-list-div ${activitiesView === "student" && selectedStudent
+              ? "has-student-summary"
+              : ""
+            }`}
         >
-          {selectedStudent && (
+          {activitiesView === "student" && selectedStudent && (
             <div className="student-summary">
               <CardView>
                 <div>
@@ -405,27 +426,32 @@ function ActivitiesContent() {
               </CardView>
               <CardView>
                 <div>
-                  <h3>Actividades completadas</h3>
-                  {isLoadingStudentDetails && (
+                  <h3>Progreso de Actividades</h3>
+                  {(isLoadingStudentDetails || isLoadingActivities) && (
                     <span role="status">Cargando progreso...</span>
                   )}
                   {!isLoadingStudentDetails && studentDetailsError && (
                     <span role="alert">{studentDetailsError}</span>
                   )}
-                  {!isLoadingStudentDetails && !studentDetailsError && (
-                    <>
-                      <span>{studentProgress}%</span>
-                      <ProgressContainer>
-                        <ProgressBar progress={studentProgress} />
-                      </ProgressContainer>
-                    </>
+                  {!isLoadingActivities && activitiesError && (
+                    <span role="alert">{activitiesError}</span>
                   )}
+                  {!isLoadingStudentDetails &&
+                    !isLoadingActivities &&
+                    !studentDetailsError &&
+                    !activitiesError && (
+                      <>
+                        <span>{studentProgress}%</span>
+                        <ProgressContainer>
+                          <ProgressBar progress={studentProgress} />
+                        </ProgressContainer>
+                      </>
+                    )}
                 </div>
               </CardView>
             </div>
           )}
-          {!isStudentSelected(null) && (
-
+          {activitiesView === "student" && (
             <ListContainerCale className="activities-table">
               <ListHeaderCale>
                 <span>{strings.placeHolderActivityName}</span>
@@ -433,120 +459,140 @@ function ActivitiesContent() {
                 <span>
                   {strings.placeHolderActivityresourcesRequiredForTheActivity}
                 </span>
-                <span>Evidencia de alumno</span>
-                <span>Revisión</span>
+                <span>{strings.headerStudentEvidence}</span>
+                <span className="student-review-label">{strings.headerStudentReview}</span>
               </ListHeaderCale>
               <ListRowContainerCale className="activity-rows">
-                {isLoadingActivities && (
+                {selectedStudentId === null && (
+                  <p role="status">
+                    No hay alumnos seleccionados. Haga clic en un alumno dentro de la lista para ver sus actividades.
+                  </p>
+                )}
+                {selectedStudentId !== null && isLoadingActivities && (
                   <p role="status">Cargando actividades...</p>
                 )}
-                {!isLoadingActivities && activitiesError && (
-                  <p role="alert">{activitiesError}</p>
-                )}
-                {!isLoadingActivities &&
+                {selectedStudentId !== null &&
+                  !isLoadingActivities &&
+                  activitiesError && (
+                    <p role="alert">{activitiesError}</p>
+                  )}
+                {selectedStudentId !== null &&
+                  !isLoadingActivities &&
                   !activitiesError &&
                   activities.length === 0 && (
                     <p>No hay actividades disponibles.</p>
                   )}
-                {!isLoadingActivities &&
+                {selectedStudentId !== null &&
+                  !isLoadingActivities &&
                   !activitiesError &&
-                  activities.map((activity) => (
-                    <ListRowCale key={activity.id} className="activities-row">
-                      <span data-label={strings.placeHolderActivityName}>
-                        {activity.name}
-                      </span>
-                      <div
-                        className="required-hours-select"
-                        data-label={strings.placeHolderActivityRequiredHours}
-                      >
-                        <InputSelectCale className="required-hours">
-                          {hourOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </InputSelectCale>
-                        <span
-                          className="material-symbols-outlined"
-                          aria-hidden="true"
-                        >
-                          arrow_drop_down
+                  activities.map((activity) => {
+                    const delivery = selectedStudentDetails?.entregas?.find(
+                      (studentDelivery) =>
+                        String(studentDelivery.id_actividad) ===
+                        String(activity.id),
+                    );
+
+                    return (
+                      <ListRowCale key={activity.id} className="activities-row">
+                        <span data-label={strings.placeHolderActivityName}>
+                          {activity.name}
                         </span>
-                      </div>
-                      <div
-                        className="modify-activity"
-                        data-label={
-                          strings.placeHolderActivityresourcesRequiredForTheActivity
-                        }
-                      >
-                        <div className="view-activity">
-                          <span className="resource-type">
-                            {activity.resource
-                              ? "Archivo adjunto"
-                              : activity.description || "Sin recurso adjunto"}
-                          </span>
+                        <div
+                          className="required-hours-select"
+                          data-label={strings.placeHolderActivityRequiredHours}
+                        >
+                          <InputSelectCale className="required-hours">
+                            {hourOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </InputSelectCale>
                           <span
-                            className="material-symbols-outlined btn-link-activity"
-                            aria-label="ver actividad"
-                            onClick={() => setActiveModal("viewPDF")}
+                            className="material-symbols-outlined"
+                            aria-hidden="true"
                           >
-                            arrow_outward
+                            arrow_drop_down
                           </span>
                         </div>
-                        <div className="btn-modify-activity">
-                          <ModifyActivity
-                            className="btn-modify"
-                            aria-label="Modificar actividad"
-                            onClick={() => setActiveModal("modifyActivity")}
-                          >
-                            {strings.btnmodifyActivity}
-                          </ModifyActivity>
+                        <div
+                          className="modify-activity"
+                          data-label={
+                            strings.placeHolderActivityresourcesRequiredForTheActivity
+                          }
+                        >
+                          <div className="view-activity">
+                            <span className="resource-type">
+                              {activity.resource
+                                ? "Archivo adjunto"
+                                : activity.description || "Sin recurso adjunto"}
+                            </span>
+                            <span
+                              className="material-symbols-outlined btn-link-activity"
+                              aria-label="ver actividad"
+                              onClick={() => setActiveModal("viewPDF")}
+                            >
+                              arrow_outward
+                            </span>
+                          </div>
+                          <div className="btn-modify-activity">
+                            <ModifyActivity
+                              className="btn-modify"
+                              aria-label="Modificar actividad"
+                              onClick={() => setActiveModal("modifyActivity")}
+                            >
+                              {strings.btnmodifyActivity}
+                            </ModifyActivity>
+                          </div>
                         </div>
-                      </div>
-                      <div
-                        className="modify-activity"
-                        data-label={
-                          strings.placeHolderActivityresourcesRequiredForTheActivity
-                        }
-                      >
-                        <div className="view-activity">
-                          <span className="resource-type">
-                            {activity.resource
-                              ? "Archivo adjunto"
-                              : activity.description || "Sin recurso adjunto"}
-                          </span>
-                          <span
-                            className="material-symbols-outlined btn-link-activity"
-                            aria-label="ver actividad"
-                            onClick={() => setActiveModal("viewPDF")}
-                          >
-                            arrow_outward
-                          </span>
+                        <div
+                          className="modify-activity"
+                          data-label={
+                            strings.placeHolderActivityresourcesRequiredForTheActivity
+                          }
+                        >
+                          <div className="view-activity">
+                            <span className="resource-type">
+                              {activity.resource
+                                ? "Archivo adjunto"
+                                : activity.description || "Sin recurso adjunto"}
+                            </span>
+                            <span
+                              className="material-symbols-outlined btn-link-activity"
+                              aria-label="ver actividad"
+                              onClick={() => setActiveModal("viewPDF")}
+                            >
+                              arrow_outward
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="actions-activity" data-label="Acciones">
-                        <InputSelectCale>
-                              <option>
-                                <StatusCircleCale className="sin-entregar" />
-                              </option>
-                              <option>
-                                <StatusCircleCale className="autorizado" />
-                              </option>
-                              <option>
-                                <StatusCircleCale className="entregado" />
-                              </option>
-                              <option>
-                                <StatusCircleCale className="rechazado" />
-                              </option>
-                        </InputSelectCale>
-                      </div>
-                    </ListRowCale>
-                  ))}
+                        <div className="actions-activity" data-label="Acciones">
+                          <div className="review-control-cell">
+                            <ReviewStatusControl
+                              delivery={delivery}
+                              isSaving={reviewingEvidenceId !== null}
+                              onReview={(status) =>
+                                handleReviewDelivery(delivery, status)
+                              }
+                            />
+                            {reviewError &&
+                              delivery &&
+                              reviewError.evidenceId ===
+                              delivery.id_evidencia && (
+                                <span className="review-error" role="alert">
+                                  {reviewError.message}
+                                </span>
+                              )}
+                          </div>
+                        </div>
+                      </ListRowCale>
+                    );
+                  })}
               </ListRowContainerCale>
             </ListContainerCale>
           )
           }
-          {isStudentSelected(null) && (
+          {activitiesView === "admin" && (
 
             <ListContainerCale className="activities-table">
               <ListHeaderCale>
@@ -555,7 +601,12 @@ function ActivitiesContent() {
                 <span>
                   {strings.placeHolderActivityresourcesRequiredForTheActivity}
                 </span>
-                <span></span>
+                <ButtonCale
+                  className="make-activity"
+                  onClick={() => setActiveModal('createActivity')}
+                >
+                  {strings.makeActivity}
+                </ButtonCale>
               </ListHeaderCale>
               <ListRowContainerCale className="activity-rows">
                 {isLoadingActivities && (
@@ -650,9 +701,6 @@ function ActivitiesContent() {
       )}
       {activeModal === "delete" && (
         <DeleteActivityModal onClose={() => setActiveModal(null)} />
-      )}
-      {activeModal === "released" && (
-        <ReleasedStudentListModal onClose={() => setActiveModal(null)} />
       )}
       {activeModal === "viewPDF" && (
         <ViewPDF onClose={() => setActiveModal(null)} />

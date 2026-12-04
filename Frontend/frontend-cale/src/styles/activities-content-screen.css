@@ -186,6 +186,10 @@
     minmax(220px, 1.5fr) minmax(130px, 0.8fr) minmax(210px, 1.3fr) minmax(70px, 0.4fr);
 }
 
+.layout-screen .activities-table .student-review-label {
+  justify-self: center;
+}
+
 .layout-screen .table-container>div:first-child,
 .layout-screen .activities-table>div:first-child {
   font-size: clamp(10px, 1.5vw, 15px);
@@ -212,9 +216,39 @@
 }
 
 .layout-screen .btn-release {
-  min-width: 100px;
-  min-height: 34px;
+  min-width: 84px;
+  min-height: 30px;
+  padding: 4px 10px;
   background: var(--color-azulUas);
+  font-size: 12px;
+}
+
+.layout-screen .table-container > div:first-child > button {
+  justify-self: end;
+  width: auto;
+  min-width: 0;
+  min-height: 26px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.layout-screen .activities-list .activities-list-head > div { /*Div de botones de admin y alumno*/
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 5px;
+  gap: 10px;
+}
+
+.layout-screen .btn-actividades-admin,
+ .layout-screen .btn-actividades-alumno { /*Botones de admin y alumno*/
+  font-size: 10px;
+  justify-self: center;
+  align-content:center;
+  border-radius: 10px;
+  width: auto;
+  height: auto;
+  padding: 8px 20px;
 }
 
 .layout-screen .release-cell {
@@ -226,12 +260,13 @@
   width: auto;
   height: auto;
   min-width: 0;
-  min-height: 36px;
-  padding: 7px 18px;
-  border-radius: 10px;
-  font-size: clamp(12px, 1vw, 14px);
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  background: var(--color-oroUas);
 }
 
 .layout-screen .required-hours-select {
@@ -355,6 +390,116 @@
   place-items: center;
   min-width: 20px;
   min-height: 20px;
+}
+
+.layout-screen .activities-row:focus-within {
+  z-index: 3;
+}
+
+.layout-screen .review-control-cell {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.layout-screen .review-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.layout-screen .review-control > span {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.layout-screen .actions-activity .review-toggle {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-grisClaro);
+  color: var(--color-negroBajo);
+  cursor: pointer;
+}
+
+.layout-screen .actions-activity .review-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.layout-screen .review-toggle .material-symbols-outlined {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.layout-screen .review-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  width: 166px;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--color-blanco);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.layout-screen .review-menu-heading {
+  padding: 0 4px 3px;
+  color: var(--color-gris);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.layout-screen .actions-activity .review-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-negro);
+  cursor: pointer;
+  text-align: left;
+}
+
+.layout-screen .actions-activity .review-option:hover,
+.layout-screen .actions-activity .review-option:focus-visible {
+  background: var(--color-grisClaro);
+}
+
+.layout-screen .review-option > span:first-child {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+}
+
+.layout-screen .review-option > span:last-child {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.layout-screen .review-error {
+  max-width: 180px;
+  color: var(--color-rojoRechazado);
+  font-size: 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .layout-screen .actions-icons {
@@ -577,6 +722,11 @@
     justify-self: start;
   }
 
+  .layout-screen .actions-activity .review-control-cell {
+    grid-column: 2;
+    justify-self: start;
+  }
+
   .layout-screen .search-bar-modal {
     height: auto;
     width: auto;
@@ -606,97 +756,114 @@
   }
 }
 
-.released-students-modal {
-  align-items: stretch;
-  gap: 14px;
-  width: 75vh;
-  height: 80vh;
-  max-width: none;
-  padding: 18px;
-  text-align: left;
-}
-
-.released-students-modal .list-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-}
-
-.released-students-modal .list-title {
-  min-width: 0;
-  font-size: clamp(13px, 2vw, 18px);
-}
-
-.released-students-modal .search-bar-modal {
-  flex: 0 1 48%;
-  min-width: 0;
-}
-
-.released-students-modal .search-bar-modal input {
-  width: 100%;
-  min-width: 0;
-  height: 32px;
-}
-
-.released-students-modal .request-table {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  max-height: none;
-  gap: 10px;
-  padding: 10px;
-}
-
-.released-students-modal .request-table>div:first-child,
-.released-students-modal .request-table-rows>div {
-  grid-auto-flow: row;
-  grid-auto-columns: auto;
-  grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr;
-}
-
-.released-students-modal .request-table-rows {
-  flex: 1;
-  min-height: 0;
-  gap: 10px;
-}
-
-@media (max-width: 640px) {
-  .released-students-modal {
-    width: 96vw;
-    height: 92vh;
-    padding: 12px;
+@media (min-width: 769px) and (max-height: 1000px) {
+  .layout-screen {
+    grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
   }
 
-  .released-students-modal .list-top {
-    gap: 8px;
+  .layout-screen .student-list,
+  .layout-screen .activities-list {
+    gap: 6px;
   }
 
-  .released-students-modal .search-bar-modal {
-    flex-basis: 48%;
+  .layout-screen .student-list-head h2,
+  .layout-screen .activities-list-head h2 {
+    font-size: 16px;
   }
 
-  .released-students-modal .request-table>div:first-child,
-  .released-students-modal .request-table-rows>div {
-    gap: 5px;
-    padding: 8px;
+  .layout-screen .student-list-head input {
+    min-height: 28px;
+    font-size: 11px;
+  }
+
+  .layout-screen .table-container,
+  .layout-screen .activities-table {
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .layout-screen .table-container .students-header > span {
+    padding: 4px 0;
+  }
+
+  .layout-screen .table-container .table-rows .students-row {
+    padding: 10px 12px;
+  }
+
+  .layout-screen .table-rows,
+  .layout-screen .activity-rows {
+    gap: 6px;
+  }
+
+  .layout-screen .table-container > div:first-child,
+  .layout-screen .activities-table > div:first-child {
+    gap: 7px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .layout-screen .table-rows > div,
+  .layout-screen .activity-rows > div {
+    gap: 6px;
+    padding: 5px 10px;
+  }
+
+  .layout-screen .table-rows > div {
     font-size: 10px;
   }
 
-  .released-students-modal [data-label]::before {
-    content: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .released-students-modal .list-top {
-    align-items: stretch;
-    flex-direction: column;
+  .layout-screen .progress-layout {
+    gap: 8px;
   }
 
-  .released-students-modal .search-bar-modal {
-    flex-basis: auto;
-    width: 100%;
+  .layout-screen .progress-layout > div {
+    width: 80px;
+    height: 12px;
+  }
+
+  .layout-screen .btn-release {
+    min-width: 76px;
+    min-height: 24px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .layout-screen .table-container > div:first-child > button {
+    min-height: 22px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .layout-screen .make-activity {
+    height: auto;
+    min-height: 28px;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .layout-screen .required-hours-select {
+    height: 26px;
+  }
+
+  .layout-screen .required-hours-select .required-hours,
+  .layout-screen .modify-activity .resource-type {
+    font-size: 11px;
+  }
+
+  .layout-screen .modify-activity {
+    gap: 4px;
+  }
+
+  .layout-screen .modify-activity .view-activity {
+    gap: 4px;
+  }
+
+  .layout-screen .modify-activity .btn-modify {
+    min-height: 22px;
+    padding: 3px 8px;
+    font-size: 11px;
   }
 }

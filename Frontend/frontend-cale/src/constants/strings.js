@@ -26,6 +26,7 @@ function StringsCale() {
       "Recursos de la actividad",
     btnShowReleasedStudentsListCale: "Liberación",
     btnReleasedStudentCale: "Liberar",
+    btnReincorporateStudentCale: "Reincorporar",
     formUploadImageIndicator:
       "Sube tu recibo de pago en PDF (máximo 5 MB)",
     uploadTextIndicator: "Arrastra el archivo o",
@@ -76,6 +77,7 @@ function StringsCale() {
     titleStudentsList: "Lista de alumnos",
     titleActivitiesList: "Lista de actividades",
     titleRegisteredStudents: "Lista de alumnos registrados",
+    titleStrugglingStudents: "Lista de alumnos rezagados",
     titleReleasedStudentsList:"Lista de alumnos liberados",
     columnReleaseDate:"Fecha de liberación",
     columnEmail: "Correo electrónico",
@@ -131,7 +133,13 @@ function StringsCale() {
     btnmodifyActivity: "Modificar",
     placeHolderLink: "Enlace",
     rejectionTitle: "Motivo del rechazo",
-    rejectionAction: "Deberá atenderse de forma presencial en CALE"
+    rejectionAction: "Deberá atenderse de forma presencial en CALE",
+    btnActStudent: "Alumno",
+    btnActAdmin: "Admin",
+    btnRegisteredStudents: "Registrados",
+    btnStrugglingStudents: "Rezagados",
+    headerStudentEvidence: "Evidencias del alumno",
+    headerStudentReview: "Revisión"
   };
 }
 
