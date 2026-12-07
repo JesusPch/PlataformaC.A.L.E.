@@ -213,8 +213,8 @@ export const Dashboard = styled.nav`
 export const Navbuttons = styled.button`
   display: flex;
   gap: 20px;
-  width: 250px;
-  height: 55px;
+  width: 230px;
+  height: 47px;
   border: none;
   cursor: pointer;
   justify-content: left;
@@ -321,7 +321,7 @@ export const ListRowCale = styled.div`
   background: ${({ $isSelected }) =>
     $isSelected ? "var(--color-darkBlue)" : "var(--color-grisClaro)"};
   color: ${({ $isSelected }) =>
-    $isSelected ? "var(--color-blanco)" : "inherit"};
+    $isSelected ? "var(--color-negro)" : "inherit"};
   box-shadow: ${({ $isSelected }) =>
     $isSelected
       ? "rgba(8, 51, 143, 0.45) 0px 10px 20px, rgba(0, 0, 0, 0.25) 0px 6px 6px"
