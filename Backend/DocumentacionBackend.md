@@ -173,8 +173,8 @@ Prefijo: `/api/actividades-alumno`
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/api/actividades-alumno/alumno/:id_alumno` | Lista las entregas asociadas al alumno e incluye la información de la actividad. Solo está disponible si el estado del alumno es `autorizado`; si no, responde `403`. |
-| `PUT` | `/api/actividades-alumno/entregar/:id_evidencia` | Registra o reemplaza los metadatos de una evidencia en un registro de entrega existente. Acepta `object_key`, `bucket_name`, `mime_type` y `file_size_bytes`. Restablece el estado a `Pendiente` y actualiza la fecha. Solo permite entregar evidencia si el alumno propietario está `autorizado`; si no, responde `403`. |
-| `PATCH` | `/api/actividades-alumno/evaluar/:id_evidencia` | Evalúa una entrega existente. Acepta `estado` y opcionalmente `comentario`; registra `fecha_evaluacion`. |
+| `PUT` | `/api/actividades-alumno/entregar/:id_evidencia` | Registra o reemplaza `referencia_minio` en una asignación existente. Verifica que el objeto exista en el bucket de evidencias, establece `estado_revision` en `Pendiente`, registra `fecha_entrega` y limpia `mensaje_rechazo`. Solo permite entregar evidencia si el alumno propietario está `autorizado`; si no, responde `403`. |
+| `PATCH` | `/api/actividades-alumno/evaluar/:id_evidencia` | Acepta `estado_revision` (`autorizado` o `rechazado`), `mensaje_rechazo` opcional y `horas_relacion` opcional entre 0 y 999.99. Registra `fecha_evaluacion`. |
 
 Ejemplo para registrar metadatos de una evidencia:
 
@@ -182,14 +182,11 @@ Ejemplo para registrar metadatos de una evidencia:
 curl -X PUT http://localhost:3000/api/actividades-alumno/entregar/1 \
   -H "Content-Type: application/json" \
   -d '{
-    "object_key": "alumnos/1/evidencias/archivo.pdf",
-    "bucket_name": "entregas-alumnos",
-    "mime_type": "application/pdf",
-    "file_size_bytes": 204800
+    "referencia_minio": "alumnos/1/evidencias/archivo.pdf"
   }'
 ```
 
-Este endpoint no carga el archivo: el cliente o el proceso de almacenamiento debe subirlo a MinIO por separado y enviar aquí su `object_key` y metadatos. También es necesario que ya exista el registro de entrega identificado por `id_evidencia`; esta API no expone actualmente una ruta para crear ese registro.
+El archivo debe estar cargado previamente en el bucket `entregas-alumnos`; este endpoint solo registra su clave. También es necesario que ya exista el registro de entrega identificado por `id_evidencia`; esta API no expone actualmente una ruta para crear ese registro.
 
 Ejemplo para evaluar:
 
@@ -197,12 +194,12 @@ Ejemplo para evaluar:
 curl -X PATCH http://localhost:3000/api/actividades-alumno/evaluar/1 \
   -H "Content-Type: application/json" \
   -d '{
-    "estado": "aprobado",
-    "comentario": "Evidencia revisada"
+    "estado_revision": "autorizado",
+    "horas_relacion": 2.5
   }'
 ```
 
-El controlador guarda el texto de `estado` tal como se recibe; no valida una lista fija de estados.
+Al rechazar se puede enviar `mensaje_rechazo`. La base limita los estados a `sin entregar`, `Pendiente`, `autorizado` y `rechazado`, y asegura una sola asignación por cada pareja alumno-actividad.
 
 ## Respuestas de error y notas para pruebas
 

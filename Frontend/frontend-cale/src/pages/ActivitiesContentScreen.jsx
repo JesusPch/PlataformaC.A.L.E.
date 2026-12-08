@@ -31,15 +31,15 @@ import { useListStudentSelect } from "../hooks/useListStudentSelect";
 import ViewPDF from "../modals/ViewPDFModal";
 
 function getReviewStatus(delivery) {
-  if (!delivery?.object_key?.trim()) {
+  if (!delivery?.referencia_minio?.trim()) {
     return "sin-entregar";
   }
 
-  const status = (delivery.estado || "").toLocaleLowerCase();
-  if (status === "aprobado" || status === "autorizado") {
+  const status = (delivery.estado_revision || "").toLocaleLowerCase();
+  if (status === "autorizado") {
     return "autorizado";
   }
-  if (status === "rechazado" || status === "rechasado") {
+  if (status === "rechazado") {
     return "rechazado";
   }
   return "entregado";
@@ -48,7 +48,7 @@ function getReviewStatus(delivery) {
 function ReviewStatusControl({ delivery, isSaving, onReview }) {
   const [isOpen, setIsOpen] = useState(false);
   const status = getReviewStatus(delivery);
-  const canReview = Boolean(delivery?.id_evidencia && delivery.object_key?.trim());
+  const canReview = Boolean(delivery?.id_evidencia && delivery.referencia_minio?.trim());
   const statusLabel = {
     "sin-entregar": "Sin entregar",
     autorizado: "Autorizado",
@@ -97,7 +97,7 @@ function ReviewStatusControl({ delivery, isSaving, onReview }) {
             role="menuitem"
             onClick={() => {
               setIsOpen(false);
-              onReview("aprobado");
+              onReview("autorizado");
             }}
           >
             <StatusCircleCale className="autorizado" aria-hidden="true" />
@@ -186,7 +186,7 @@ function ActivitiesContent() {
     (selectedStudentDetails?.entregas || [])
       .filter(
         (delivery) =>
-          delivery.object_key?.trim() &&
+          delivery.referencia_minio?.trim() &&
           adminActivityIds.has(String(delivery.id_actividad)),
       )
       .map((delivery) => String(delivery.id_actividad)),
@@ -258,7 +258,7 @@ function ActivitiesContent() {
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ estado }),
+          body: JSON.stringify({ estado_revision: estado }),
         },
       );
       const result = await response.json();

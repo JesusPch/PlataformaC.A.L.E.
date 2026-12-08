@@ -101,7 +101,9 @@ const crearAlumno = async (req, res) => {
         await ActividadAlumno.bulkCreate(
           actividades.map(({ id_actividad }) => ({
             id_alumno: alumno.id_alumno,
-            id_actividad
+            id_actividad,
+            estado_revision: 'sin entregar',
+            horas_relacion: 0
           })),
           { transaction }
         );
