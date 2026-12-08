@@ -9,11 +9,14 @@ import {
   InputSelectHours,
   CardView,
 } from "../styled_components/styled_components";
+import { useSetHoursRequired } from "../hooks/useSetHoursRequired";
 import "../styles/create-activity-screen.css";
 
-function CreateActivitiesModal({onClose}) {
+function CreateActivitiesModal({ onClose }) {
   const [isOpen, setIsOpen] = useState(true);
   if (!isOpen) return null;
+
+  const { hourOptions } = useSetHoursRequired();
 
   const strings = StringsCale();
 
@@ -39,36 +42,11 @@ function CreateActivitiesModal({onClose}) {
 
           <div className="hours-required-styles">
             <InputSelectHours>
-              <option value="" className="options">
-                0h
-              </option>
-              <option value="" className="options">
-                2h
-              </option>
-              <option value="" className="options">
-                4h
-              </option>
-              <option value="" className="options">
-                6h
-              </option>
-              <option value="" className="options">
-                8h
-              </option>
-              <option value="" className="options">
-                10h
-              </option>
-              <option value="" className="options">
-                12h
-              </option>
-              <option value="" className="options">
-                14h
-              </option>
-              <option value="" className="options">
-                16h
-              </option>
-              <option value="" className="options">
-                18h
-              </option>
+              {hourOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </InputSelectHours>
 
             <p className="hours-label-text">{strings.hoursRequired}</p>
@@ -79,9 +57,10 @@ function CreateActivitiesModal({onClose}) {
           <input className="hide-input" type="file" />
           <CardView className="upload-pdf-container-styles">
             <h3>{strings.dragPDF}</h3>
-            <ButtonCale type="button" className="btn-upload-activity">
+            <ButtonCale as="label" type="button" className="btn-upload-activity">
               {strings.uploadImageButton}
               <span className="material-symbols-outlined">upload</span>
+              <input type="file" accept="application/pdf" hidden />
             </ButtonCale>
           </CardView>
 

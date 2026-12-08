@@ -45,9 +45,10 @@ function ModifyActivityModal({onClose}) {
           <input className="hide-input" type="file" />
           <CardView className="upload-pdf-container-styles">
             <h3>{strings.dragPDF}</h3>
-            <ButtonCale type="button" className="btn-upload-activity">
+            <ButtonCale as="label" type="button" className="btn-upload-activity">
               {strings.uploadImageButton}
               <span className="material-symbols-outlined">upload</span>
+              <input type="file" accept="application/pdf" hidden />
             </ButtonCale>
           </CardView>
 
