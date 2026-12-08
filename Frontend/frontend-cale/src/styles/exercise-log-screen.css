@@ -1,18 +1,15 @@
 .exercise-log {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr), auto;
+  grid-template-areas: 
+    "exercise" "pdf"
+  ;
   gap: 25px;
   padding: 20px clamp(0px, 2vw, 30px);
   font-family: "Montserrat", sans-serif;
 
-  @media screen and (min-width: 1200px) {
-    & {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
   .exercise-list {
+    grid-area: exercise;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -65,11 +62,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
+
       a {
         display: flex;
         color: inherit;
         text-decoration: none;
       }
+
       .download-text {
         color: var(--color-azulClaro);
         font-size: 10px;
@@ -137,45 +136,50 @@
     }
   }
 
-  .pdf-guide {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    width: auto;
-    max-width: 100%;
-    margin: 0;
-    padding: 30px;
-    font-size: 12px;
+  .pdf-convert-guide {
+    grid-area: pdf;
 
-    h3 {
-      font-size: 13px;
-    }
-
-    ol {
+    .pdf-guide {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-left: 20px;
+      gap: 15px;
+      width: auto;
+      max-width: 100%;
+      margin: 0;
+      padding: 30px;
+      font-size: 12px;
+  
+      h3 {
+        font-size: 13px;
+      }
+  
+      ol {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 20px;
+      }
+  
+      a {
+        color: var(--color-azulClaro);
+        overflow-wrap: anywhere;
+      }
     }
 
-    a {
-      color: var(--color-azulClaro);
-      overflow-wrap: anywhere;
-    }
   }
 
   .guide-images {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
 
-      img {
-        min-width: 0;
-        max-width: 50%;
-      }
- }
+    img {
+      min-width: 0;
+      max-width: 50%;
+    }
+  }
 
   .sin-entregar {
     background: var(--color-blanco);
@@ -194,12 +198,12 @@
   }
 
   .guide-logo {
-      width: 90px;
+    width: 90px;
   }
 
   .guide-image {
-      display: block;
-      max-width: 100%;
-      margin: 8px auto 0;
+    display: block;
+    max-width: 100%;
+    margin: 8px auto 0;
   }
 }
