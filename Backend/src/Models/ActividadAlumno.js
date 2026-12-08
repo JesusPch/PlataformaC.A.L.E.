@@ -15,29 +15,41 @@ const ActividadAlumno = sequelize.define('ActividadAlumno', {
     type: DataTypes.INTEGER,
     allowNull: false
   },
-  object_key: DataTypes.TEXT,
-  bucket_name: {
-    type: DataTypes.STRING(63),
-    defaultValue: 'entregas-alumnos'
-  },
-  mime_type: {
-    type: DataTypes.STRING(100),
-    defaultValue: 'application/pdf'
-  },
-  file_size_bytes: DataTypes.BIGINT,
-  comentario: DataTypes.TEXT,
-  estado: {
+  referencia_minio: DataTypes.TEXT,
+  estado_revision: {
     type: DataTypes.STRING(30),
-    defaultValue: 'Pendiente'
+    allowNull: false,
+    defaultValue: 'sin entregar',
+    validate: {
+      isIn: [['sin entregar', 'Pendiente', 'autorizado', 'rechazado']]
+    }
   },
-  fecha: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW
+  horas_relacion: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: false,
+    defaultValue: 0,
+    validate: {
+      min: 0,
+      max: 999.99
+    }
   },
+  mensaje_rechazo: DataTypes.TEXT,
+  fecha_entrega: DataTypes.DATE,
   fecha_evaluacion: DataTypes.DATE
 }, {
   tableName: 'actividad_alumnos',
-  timestamps: false
+  timestamps: false,
+  indexes: [
+    {
+      name: 'uq_actividad_alumnos_alumno_actividad',
+      unique: true,
+      fields: ['id_alumno', 'id_actividad']
+    },
+    {
+      name: 'idx_actividad_alumnos_estado',
+      fields: ['estado_revision']
+    }
+  ]
 });
 
 module.exports = ActividadAlumno;

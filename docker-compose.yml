@@ -38,6 +38,24 @@ services:
     command: ["mb", "--ignore-existing", "local/${MINIO_BUCKET:-pdf-registro}"]
     restart: on-failure
 
+  minio-init-evidence:
+    image: cgr.dev/chainguard/minio-client:latest
+    depends_on:
+      - minio
+    environment:
+      MC_HOST_local: "http://${MINIO_ROOT_USER:?Copia .env.example a .env}:${MINIO_ROOT_PASSWORD:?Copia .env.example a .env}@minio:9000"
+    command: ["mb", "--ignore-existing", "local/${MINIO_EVIDENCE_BUCKET:-entregas-alumnos}"]
+    restart: on-failure
+
+  minio-init-activities:
+    image: cgr.dev/chainguard/minio-client:latest
+    depends_on:
+      - minio
+    environment:
+      MC_HOST_local: "http://${MINIO_ROOT_USER:?Copia .env.example a .env}:${MINIO_ROOT_PASSWORD:?Copia .env.example a .env}@minio:9000"
+    command: ["mb", "--ignore-existing", "local/actividades-admin"]
+    restart: on-failure
+
 volumes:
   postgres_data:
   minio_data:

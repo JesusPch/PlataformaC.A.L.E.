@@ -1,6 +1,7 @@
 const {
   GetObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client
 } = require('@aws-sdk/client-s3');
@@ -60,4 +61,13 @@ async function downloadPdf(objectKey) {
   }));
 }
 
-module.exports = { uploadPdf, downloadPdf };
+async function objectExists(objectKey) {
+  const bucketName = process.env.MINIO_EVIDENCE_BUCKET || 'entregas-alumnos';
+  await getClient().send(new HeadObjectCommand({
+    Bucket: bucketName,
+    Key: objectKey
+  }));
+  return true;
+}
+
+module.exports = { uploadPdf, downloadPdf, objectExists };

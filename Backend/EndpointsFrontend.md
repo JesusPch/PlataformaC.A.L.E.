@@ -5,9 +5,9 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 ## Convenciones de MinIO
 
 - El frontend carga y recupera archivos directamente de MinIO; el API solo guarda referencias de objeto.
-- `pdf_registro_key` identifica el recibo de inscripción; `pdf_actividad_key`, el PDF del catálogo; `object_key`, la evidencia entregada por el alumno.
+- `pdf_registro_key` identifica el recibo de inscripción; `pdf_actividad_key`, el PDF del catálogo; `referencia_minio`, la evidencia entregada por el alumno.
 - Las referencias no necesariamente son URL públicas. No guardar credenciales permanentes de MinIO en el frontend; definir carga/acceso con permisos limitados o URLs firmadas.
-- Se asume que el recibo y las evidencias de alumnos usan el bucket de evidencias, y los recursos de actividad el bucket de actividades admin. El campo `pdf_registro_key` no almacena el nombre del bucket. Además, el modelo de evidencia usa actualmente `entregas-alumnos` como nombre predeterminado; debe coincidir con el bucket real.
+- Los recibos usan `pdf-registro`, las evidencias `entregas-alumnos` y los PDFs del catálogo `actividades-admin`; sus campos de referencia guardan claves de objeto, no nombres de bucket ni URLs.
 
 ## Inventario único de rutas
 
@@ -27,8 +27,8 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 | C3 | `PUT` o `PATCH /api/actividades-admin/:id_actividad` | Pendiente | Modificar título, descripción o referencia del PDF desde el botón “Modificar”. |
 | C4 | `DELETE /api/actividades-admin/:id_actividad` | Pendiente | Eliminar o desactivar una actividad desde el botón de cruz. Falta definir qué ocurre con asignaciones y evidencias existentes. |
 | E1 | `GET /api/actividades-alumno/alumno/:id_alumno` | Implementado con limitación | Listar las asignaciones/entregas de un alumno con información de la actividad. Solo responde si el alumno está `autorizado`; de lo contrario, `403`. El personal administrativo necesita otra consulta protegida para revisar alumnos en otros estados. |
-| E2 | `PUT /api/actividades-alumno/entregar/:id_evidencia` | Implementado | Guardar o reemplazar `object_key` y metadatos de una evidencia en una asignación existente. Solo permite la acción si el alumno está `autorizado`; si no, `403`. |
-| E3 | `PATCH /api/actividades-alumno/evaluar/:id_evidencia` | Implementado con limitaciones | Guardar el resultado y comentario de revisión y registrar la fecha. El controlador no valida estados ni comprueba que quien revisa sea administrador. |
+| E2 | `PUT /api/actividades-alumno/entregar/:id_evidencia` | Implementado | Guardar `referencia_minio` en una asignación existente tras comprobar el objeto en `entregas-alumnos`. Cambia `estado_revision` a `Pendiente`, registra `fecha_entrega` y limpia `mensaje_rechazo`. Solo permite la acción si el alumno está `autorizado`; si no, `403`. |
+| E3 | `PATCH /api/actividades-alumno/evaluar/:id_evidencia` | Implementado con limitaciones | Acepta `estado_revision` (`autorizado` o `rechazado`), `mensaje_rechazo` opcional y `horas_relacion` opcional (0–999.99). Registra la fecha; no verifica que quien revisa sea administrador. |
 | X1 | `GET /api/admin/alumnos/:id` | Pendiente | Ruta administrativa protegida propuesta para obtener la ficha y las asignaciones/evidencias de un alumno incluso antes de autorizarlo. |
 | X2 | `GET /api/admin/peticiones` | Pendiente | Ruta administrativa protegida propuesta para listar solicitudes pendientes en el servidor, en lugar de descargar todos los alumnos. |
 | X3 | `GET /api/admin/alumnos/liberados` | Pendiente opcional | Ruta para filtrar liberados en el servidor. Por ahora la lista se obtiene con S2 y se filtra en el frontend. |
@@ -53,14 +53,14 @@ Al rechazar, S4 guarda el estado `rechazado` y un `motivo_rechazo` obligatorio. 
 
 - La lista de alumnos y búsqueda local usan S2. La ficha usa S3. Las columnas de progreso y horas no están calculadas por la API.
 - La lista de asignaciones usa E1 para alumnos autorizados. Para una vista administrativa sin restricción de estado debe implementarse X1 con autenticación/autorización.
-- El alumno sube su evidencia directamente a MinIO y envía la referencia a E2. El personal revisa el resultado con E3.
+- El alumno sube su evidencia al bucket `entregas-alumnos` y envía su `referencia_minio` a E2. El personal revisa el resultado con E3.
 - Una actividad del catálogo se crea con C1 después de cargar su PDF a MinIO; se lista con C2. C3 y C4 están pendientes.
 - S4 con `{ "estado": "liberado" }` cambia el estado y establece la fecha. Las rutas E1 y E2 requieren estado exactamente `autorizado`, así que un alumno liberado ya no puede consultar ni entregar actividades.
 - El botón dorado “Liberación” obtiene alumnos con S2 y filtra `estado === "liberado"`. Mostrar nombre, apellido, número de cuenta y `fecha_liberacion`; la búsqueda también puede hacerse localmente. X3 sería opcional si se requiere filtro del lado del servidor.
 
 ## Asignación automática del catálogo
 
-Al registrar un alumno, S1 busca las actividades existentes en `actividad_admin` y crea una asignación por actividad en `actividad_alumnos`, con estado inicial `Pendiente`. La creación del alumno y sus asignaciones ocurre en una transacción: si falla alguna inserción, no queda un registro parcial.
+Al registrar un alumno, S1 busca las actividades existentes en `actividad_admin` y crea una asignación por actividad en `actividad_alumnos`, con estado inicial `sin entregar`. La pareja `(id_alumno, id_actividad)` es única, por lo que existe como máximo una asignación por actividad para cada alumno. La creación del alumno y sus asignaciones ocurre en una transacción: si falla alguna inserción, no queda un registro parcial.
 
 Las actividades creadas después con C1 **no se asignan automáticamente a alumnos ya registrados**. Falta decidir e implementar si se agregan también a todos los alumnos existentes. El endpoint E2 registra evidencia, no crea asignaciones; esas asignaciones iniciales ahora las genera S1.
 
@@ -133,14 +133,11 @@ Crear una actividad con la clave del PDF ya cargado en MinIO:
 }
 ```
 
-Guardar evidencia (el registro de asignación debe existir):
+Guardar evidencia (el objeto debe existir en MinIO y el registro de asignación debe existir):
 
 ```json
 {
-  "object_key": "alumnos/4/evidencias/evidencia-uuid.pdf",
-  "bucket_name": "entregas-alumnos",
-  "mime_type": "application/pdf",
-  "file_size_bytes": 204800
+  "referencia_minio": "alumnos/4/evidencias/evidencia-uuid.pdf"
 }
 ```
 
@@ -148,7 +145,7 @@ Evaluar evidencia:
 
 ```json
 {
-  "estado": "aprobado",
-  "comentario": "Evidencia revisada"
+  "estado_revision": "autorizado",
+  "horas_relacion": 2.5
 }
 ```

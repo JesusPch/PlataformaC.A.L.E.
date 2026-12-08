@@ -12,9 +12,11 @@ El formulario de inscripción permite subir un recibo PDF. El backend guarda el 
 - Los puertos están publicados solo en `127.0.0.1`.
 - Volumen persistente de Compose: `minio_data`, montado en `/data`.
 - Bucket configurado para recibos: `pdf-registro` (singular).
+- Bucket para PDFs de actividades creadas por administradores: `actividades-admin`.
 - El contenedor anterior `minio-cale` existe, pero actualmente está detenido; conserva el volumen `cale_minio_data`.
 
-El bucket configurado es `pdf-registro`, no `pdf-registros`. El backend utiliza ese bucket para todos los recibos de inscripción. Los otros buckets no se usan en este flujo.
+Compose inicializa automáticamente los buckets `pdf-registro`, `entregas-alumnos` y `actividades-admin`; `mb --ignore-existing` conserva los buckets y objetos existentes.
+El bucket configurado para recibos es `pdf-registro`, no `pdf-registros`. Las evidencias de alumnos usan `entregas-alumnos`; el campo `referencia_minio` guarda la clave del objeto en ese bucket. Los PDFs del catálogo de actividades corresponden a `actividades-admin` y se referencian desde `pdf_actividad_key`.
 
 ## Variables de entorno del backend
 
@@ -27,10 +29,11 @@ La configuración local se guarda en `Backend/.env`, que no debe agregarse al co
 | `MINIO_USE_SSL` | Usa HTTPS si es `true` | `false` |
 | `MINIO_REGION` | Región requerida por el cliente S3 | `us-east-1` |
 | `MINIO_BUCKET` | Bucket destino de recibos | `pdf-registro` |
+| `MINIO_EVIDENCE_BUCKET` | Bucket destino de evidencias de actividades | `entregas-alumnos` |
 | `MINIO_ACCESS_KEY` | Identificador de acceso | Se configura localmente; no documentar su valor |
 | `MINIO_SECRET_KEY` | Secreto de acceso | Se configura localmente; no documentar su valor |
 
-Para desarrollo local, el usuario y contraseña raíz son `minio` y `12345678`. Son credenciales públicas exclusivas de desarrollo, no deben usarse en producción. Compose inicializa automáticamente el bucket `pdf-registro`.
+Para desarrollo local, el usuario y contraseña raíz son `minio` y `12345678`. Son credenciales públicas exclusivas de desarrollo, no deben usarse en producción. Compose inicializa automáticamente los tres buckets de desarrollo.
 
 El cliente (`src/Services/minio.js`) usa `@aws-sdk/client-s3`, credenciales de estas variables, direccionamiento compatible con MinIO y `forcePathStyle`. Antes de subir cada archivo comprueba que el bucket sea accesible y luego ejecuta `PutObject` con `ContentType: application/pdf`.
 

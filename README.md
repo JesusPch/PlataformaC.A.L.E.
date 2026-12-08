@@ -31,8 +31,17 @@ Se requiere Docker Engine y Docker Compose. Este entorno ejecuta PostgreSQL y Mi
 
        docker compose up -d
 
-   Compose inicia PostgreSQL y MinIO, conserva sus datos en volúmenes Docker e inicializa el bucket `pdf-registro`.
+   Compose inicia PostgreSQL y MinIO, conserva sus datos en volúmenes Docker e inicializa los buckets `pdf-registro`, `entregas-alumnos` y `actividades-admin`.
    Si ya tienes un MinIO iniciado por separado en los puertos `9000` o `9004`, detén ese contenedor antes de iniciar Compose o cambia `MINIO_API_PORT`/`MINIO_CONSOLE_PORT` en el `.env` de la raíz y `MINIO_PORT` en `Backend/.env`. Compose crea su propio volumen `minio_data`; no importa automáticamente los archivos del contenedor anterior.
+
+### Actualizar el proyecto para obtener los buckets nuevos
+
+Después de traer los cambios más recientes del repositorio, desde la raíz ejecuta:
+
+       git pull
+       docker compose up -d
+
+Compose crea automáticamente los buckets `pdf-registro`, `entregas-alumnos` y `actividades-admin`. Los buckets existentes y sus archivos se conservan; no es necesario borrar volúmenes ni ejecutar `docker compose down -v`. La consola de MinIO está en `http://localhost:9004`.
 
 ### Reiniciar la base local desde cero (opcional)
 
