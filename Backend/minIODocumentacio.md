@@ -18,6 +18,12 @@ El formulario de inscripción permite subir un recibo PDF. El backend guarda el 
 Compose inicializa automáticamente los buckets `pdf-registro`, `entregas-alumnos` y `actividades-admin`; `mb --ignore-existing` conserva los buckets y objetos existentes.
 El bucket configurado para recibos es `pdf-registro`, no `pdf-registros`. Las evidencias de alumnos usan `entregas-alumnos`; el campo `referencia_minio` guarda la clave del objeto en ese bucket. Los PDFs del catálogo de actividades corresponden a `actividades-admin` y se referencian desde `pdf_actividad_key`.
 
+### Carga de PDF del catálogo de actividades
+
+Al crear una actividad, el frontend envía `multipart/form-data` a `POST /api/actividades-admin`. El backend valida que sea un PDF de hasta 5 MB, genera una clave aleatoria bajo `actividades/`, lo guarda en `actividades-admin` y persiste esa clave en `actividad_admin.pdf_actividad_key`. El campo `enlace` puede acompañar al PDF o usarse por sí solo; MinIO conserva el archivo y la base de datos solo guarda su clave.
+
+Para visualizarlo, el frontend solicita `GET /api/actividades-admin/:id_actividad/pdf`. El backend busca la clave en PostgreSQL, descarga el objeto privado y lo transmite como PDF; no se construye una URL pública ni se envían credenciales de MinIO al navegador.
+
 ## Variables de entorno del backend
 
 La configuración local se guarda en `Backend/.env`, que no debe agregarse al control de versiones ni compartirse. El archivo `Backend/.env.example` sirve como plantilla.

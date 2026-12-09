@@ -127,6 +127,7 @@ function ActivitiesContent() {
   const strings = StringsCale();
   const [activeModal, setActiveModal] = useState(null);
   const [selectedPdf, setSelectedPdf] = useState(null);
+  const [editingActivity, setEditingActivity] = useState(null);
   const { hourOptions } = useSetHoursRequired();
   const [showCreateActivityModal, setCreateActivityModal] = useState(false);
   const {
@@ -149,6 +150,8 @@ function ActivitiesContent() {
     activities,
     isLoading: isLoadingActivities,
     error: activitiesError,
+    createActivity,
+    updateActivity,
   } = useAdminActivitiesList();
 
   const [search, setSearch] = useState("");
@@ -160,6 +163,16 @@ function ActivitiesContent() {
 
     setSelectedPdf({ source, title });
     setActiveModal("viewPDF");
+  };
+
+  const openModifyActivity = (activity) => {
+    setEditingActivity(activity);
+    setActiveModal("modifyActivity");
+  };
+
+  const closeModifyActivity = () => {
+    setEditingActivity(null);
+    setActiveModal(null);
   };
 
   const handleSearch = (event) => {
@@ -513,7 +526,10 @@ function ActivitiesContent() {
                           className="required-hours-select"
                           data-label={strings.placeHolderActivityRequiredHours}
                         >
-                          <InputSelectCale className="required-hours">
+                          <InputSelectCale
+                            className="required-hours"
+                            defaultValue={String(activity.requiredHours)}
+                          >
                             {hourOptions.map((option) => (
                               <option key={option.value} value={option.value}>
                                 {option.label}
@@ -536,8 +552,8 @@ function ActivitiesContent() {
                           <div className="view-activity">
                             <span className="resource-type">
                               {activity.resource
-                                ? "Archivo adjunto"
-                                : activity.description || "Sin recurso adjunto"}
+                                ? "Archivo PDF adjunto"
+                                : activity.link || "Sin recurso adjunto"}
                             </span>
                             {activity.resource && (
                               <span
@@ -545,7 +561,7 @@ function ActivitiesContent() {
                                 aria-label="Ver recurso de actividad"
                                 onClick={() =>
                                   openPdf(
-                                    activity.resource,
+                                    `/api/actividades-admin/${encodeURIComponent(activity.id)}/pdf`,
                                     "Visualizar recurso de actividad",
                                   )
                                 }
@@ -558,7 +574,7 @@ function ActivitiesContent() {
                             <ModifyActivity
                               className="btn-modify"
                               aria-label="Modificar actividad"
-                              onClick={() => setActiveModal("modifyActivity")}
+                              onClick={() => openModifyActivity(activity)}
                             >
                               {strings.btnmodifyActivity}
                             </ModifyActivity>
@@ -656,7 +672,10 @@ function ActivitiesContent() {
                         className="required-hours-select"
                         data-label={strings.placeHolderActivityRequiredHours}
                       >
-                        <InputSelectCale className="required-hours">
+                        <InputSelectCale
+                          className="required-hours"
+                          defaultValue={String(activity.requiredHours)}
+                        >
                           {hourOptions.map((option) => (
                             <option key={option.value} value={option.value}>
                               {option.label}
@@ -679,8 +698,8 @@ function ActivitiesContent() {
                         <div className="view-activity">
                           <span className="resource-type">
                             {activity.resource
-                              ? "Archivo adjunto"
-                              : activity.description || "Sin recurso adjunto"}
+                              ? "Archivo PDF adjunto"
+                              : activity.link || "Sin recurso adjunto"}
                           </span>
                           {activity.resource && (
                             <button
@@ -689,7 +708,7 @@ function ActivitiesContent() {
                               aria-label="Ver recurso de actividad"
                               onClick={() =>
                                 openPdf(
-                                  activity.resource,
+                                  `/api/actividades-admin/${encodeURIComponent(activity.id)}/pdf`,
                                   "Visualizar recurso de actividad",
                                 )
                               }
@@ -702,7 +721,7 @@ function ActivitiesContent() {
                           <ModifyActivity
                             className="btn-modify"
                             aria-label="Modificar actividad"
-                            onClick={() => setActiveModal("modifyActivity")}
+                            onClick={() => openModifyActivity(activity)}
                           >
                             {strings.btnmodifyActivity}
                           </ModifyActivity>
@@ -727,10 +746,17 @@ function ActivitiesContent() {
         </div>
       </article>
       {activeModal === 'createActivity' && (
-        <CreateActivitiesModal onClose={() => setActiveModal(null)} />
+        <CreateActivitiesModal
+          onClose={() => setActiveModal(null)}
+          onCreate={createActivity}
+        />
       )}
-      {activeModal === "modifyActivity" && (
-        <ModifyActivityModal onClose={() => setActiveModal(null)} />
+      {activeModal === "modifyActivity" && editingActivity && (
+        <ModifyActivityModal
+          activity={editingActivity}
+          onClose={closeModifyActivity}
+          onUpdate={updateActivity}
+        />
       )}
       {activeModal === "delete" && (
         <DeleteActivityModal onClose={() => setActiveModal(null)} />

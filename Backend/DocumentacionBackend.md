@@ -150,20 +150,20 @@ Prefijo: `/api/actividades-admin`
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/actividades-admin` | Crea una actividad. Requiere `titulo_actividad` e `id_usuario`; también acepta `pdf_actividad_key` y `descripcion`. `id_usuario` identifica al administrador creador. |
-| `GET` | `/api/actividades-admin` | Lista las actividades e incluye los campos `id_usuario`, `nombre` y `apellido` del administrador creador. |
+| `POST` | `/api/actividades-admin` | Recibe `multipart/form-data` con `titulo_actividad`, `id_usuario`, `horas_requeridas`, y opcionalmente `enlace` y `file`. Debe incluir un enlace HTTP(S), un PDF o ambos. El backend guarda el PDF (máximo 5 MB) en el bucket `actividades-admin` y persiste su clave en `pdf_actividad_key`. |
+| `PUT` | `/api/actividades-admin/:id_actividad` | Actualiza el título, las horas, el enlace y opcionalmente reemplaza el PDF. Si no se adjunta un PDF nuevo, conserva el actual. |
+| `GET` | `/api/actividades-admin` | Lista las actividades en orden de creación (`id_actividad` ascendente) e incluye los campos `id_usuario`, `nombre` y `apellido` del administrador creador. |
+| `GET` | `/api/actividades-admin/:id_actividad/pdf` | Transmite el PDF privado de la actividad desde MinIO para visualizarlo en el navegador. Responde `404` si no existe actividad o PDF. |
 
-Ejemplo:
+Ejemplo para guardar un PDF y un enlace:
 
 ```bash
 curl -X POST http://localhost:3000/api/actividades-admin \
-  -H "Content-Type: application/json" \
-  -d '{
-    "titulo_actividad": "Apoyo en biblioteca",
-    "id_usuario": 1,
-    "descripcion": "Apoyo en actividades de biblioteca",
-    "pdf_actividad_key": "actividades/apoyo-biblioteca.pdf"
-  }'
+  -F "titulo_actividad=Apoyo en biblioteca" \
+  -F "id_usuario=1" \
+  -F "horas_requeridas=2" \
+  -F "enlace=https://example.com/actividad" \
+  -F "file=@./actividad.pdf;type=application/pdf"
 ```
 
 ### Actividades y evidencias de alumnos

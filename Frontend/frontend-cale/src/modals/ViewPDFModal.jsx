@@ -23,13 +23,13 @@ function ViewPDF({
       setError("");
       setPdfUrl("");
 
-      if (source) {
+      if (source && !source.startsWith("/api/")) {
         setPdfUrl(source);
         setIsLoading(false);
         return;
       }
 
-      if (studentId === null || studentId === undefined) {
+      if (!source && (studentId === null || studentId === undefined)) {
         setError("No se seleccionó un alumno.");
         setIsLoading(false);
         return;
@@ -37,32 +37,38 @@ function ViewPDF({
 
       try {
         const response = await fetch(
-          `/api/alumnos/${encodeURIComponent(studentId)}/recibo`,
+          source || `/api/alumnos/${encodeURIComponent(studentId)}/recibo`,
           { signal: controller.signal },
         );
 
         if (!response.ok) {
           if (response.status === 403) {
             throw new Error(
-              "El backend no permite consultar este comprobante. Revisa la configuración local o los permisos.",
+              source
+                ? "No tienes permiso para consultar este PDF."
+                : "El backend no permite consultar este comprobante. Revisa la configuración local o los permisos.",
             );
           }
           if (response.status === 404) {
-            throw new Error("No se encontró el comprobante de este alumno.");
+            throw new Error(
+              source
+                ? "No se encontró el PDF de esta actividad."
+                : "No se encontró el comprobante de este alumno.",
+            );
           }
           throw new Error(
-            `No se pudo cargar el comprobante (HTTP ${response.status}).`,
+            `No se pudo cargar ${source ? "el PDF" : "el comprobante"} (HTTP ${response.status}).`,
           );
         }
 
         const contentType = response.headers.get("content-type") || "";
         if (!contentType.toLowerCase().includes("application/pdf")) {
-          throw new Error("El servidor no devolvió un archivo PDF.");
+          throw new Error("El servidor no devolvió un archivo PDF válido.");
         }
 
         const pdfBlob = await response.blob();
         if (pdfBlob.size === 0) {
-          throw new Error("El comprobante recibido está vacío.");
+          throw new Error("El archivo PDF recibido está vacío.");
         }
 
         objectUrl = URL.createObjectURL(pdfBlob);
@@ -72,7 +78,7 @@ function ViewPDF({
           setError(
             requestError instanceof Error
               ? requestError.message
-              : "No se pudo cargar el comprobante.",
+              : "No se pudo cargar el PDF.",
           );
         }
       } finally {

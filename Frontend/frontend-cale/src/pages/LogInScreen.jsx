@@ -81,6 +81,7 @@ function LogIn() {
         sessionStorage.removeItem("studentId");
         sessionStorage.removeItem("studentName");
         sessionStorage.removeItem("studentAccountNumber");
+        sessionStorage.setItem("adminId", String(identity.id_usuario));
         sessionStorage.setItem(
           "adminName",
           `${identity.nombre} ${identity.apellido}`.trim(),
@@ -92,6 +93,7 @@ function LogIn() {
         );
         navigate("/logged/admin");
       } else {
+        sessionStorage.removeItem("adminId");
         sessionStorage.removeItem("adminName");
         sessionStorage.removeItem("adminRole");
         sessionStorage.removeItem("adminEmployeeNumber");

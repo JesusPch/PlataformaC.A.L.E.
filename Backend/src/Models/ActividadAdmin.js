@@ -16,7 +16,12 @@ const ActividadAdmin = sequelize.define('ActividadAdmin', {
     type: DataTypes.INTEGER,
     allowNull: false
   },
-  descripcion: DataTypes.TEXT
+  horas_requeridas: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0
+  },
+  enlace: DataTypes.TEXT
 }, {
   tableName: 'actividad_admin',
   timestamps: false
