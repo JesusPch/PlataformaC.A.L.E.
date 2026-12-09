@@ -87,7 +87,7 @@ function StringsCale() {
     searchStudent: "Buscar alumno",
     makeActivity: "Crear Actividad",
     modifyActivity: "Modificar Actividad",
-    pdfInstructions: "Visualizar el PDF de Instrucciones:",
+    pdfInstructions: "Visualizar el PDF de Instrucciones",
     activityStatusTitle: "Estado de la Actividad",
     statusNotSent: "Sin entregar.",
     statusAuthorized: "Autorizado.",

@@ -52,7 +52,7 @@ function ReviewStatusControl({ delivery, isSaving, onReview }) {
   const statusLabel = {
     "sin-entregar": "Sin entregar",
     autorizado: "Autorizado",
-    entregado: "Pendiente de revisión",
+    entregado: "En revisión",
     rechazado: "Rechazado",
   }[status];
 
@@ -70,11 +70,13 @@ function ReviewStatusControl({ delivery, isSaving, onReview }) {
         }
       }}
     >
-      <StatusCircleCale
-        className={status}
+      <span
+        className={`review-status-label status-${status}`}
         aria-label={`Estado: ${statusLabel}`}
         title={statusLabel}
-      />
+      >
+        {statusLabel}
+      </span>
       <button
         type="button"
         className="review-toggle"
@@ -124,6 +126,7 @@ function ReviewStatusControl({ delivery, isSaving, onReview }) {
 function ActivitiesContent() {
   const strings = StringsCale();
   const [activeModal, setActiveModal] = useState(null);
+  const [selectedPdf, setSelectedPdf] = useState(null);
   const { hourOptions } = useSetHoursRequired();
   const [showCreateActivityModal, setCreateActivityModal] = useState(false);
   const {
@@ -149,6 +152,15 @@ function ActivitiesContent() {
   } = useAdminActivitiesList();
 
   const [search, setSearch] = useState("");
+
+  const openPdf = (source, title) => {
+    if (!source) {
+      return;
+    }
+
+    setSelectedPdf({ source, title });
+    setActiveModal("viewPDF");
+  };
 
   const handleSearch = (event) => {
     setSearch(event.target.value);
@@ -412,8 +424,8 @@ function ActivitiesContent() {
         </div>
         <div
           className={`dinamic-list-div ${activitiesView === "student" && selectedStudent
-              ? "has-student-summary"
-              : ""
+            ? "has-student-summary"
+            : ""
             }`}
         >
           {activitiesView === "student" && selectedStudent && (
@@ -527,13 +539,20 @@ function ActivitiesContent() {
                                 ? "Archivo adjunto"
                                 : activity.description || "Sin recurso adjunto"}
                             </span>
-                            <span
-                              className="material-symbols-outlined btn-link-activity"
-                              aria-label="ver actividad"
-                              onClick={() => setActiveModal("viewPDF")}
-                            >
-                              arrow_outward
-                            </span>
+                            {activity.resource && (
+                              <span
+                                className="material-symbols-outlined btn-link-activity"
+                                aria-label="Ver recurso de actividad"
+                                onClick={() =>
+                                  openPdf(
+                                    activity.resource,
+                                    "Visualizar recurso de actividad",
+                                  )
+                                }
+                              >
+                                arrow_outward
+                              </span>
+                            )}
                           </div>
                           <div className="btn-modify-activity">
                             <ModifyActivity
@@ -547,23 +566,29 @@ function ActivitiesContent() {
                         </div>
                         <div
                           className="modify-activity"
-                          data-label={
-                            strings.placeHolderActivityresourcesRequiredForTheActivity
-                          }
+                          data-label={strings.headerStudentEvidence}
                         >
                           <div className="view-activity">
                             <span className="resource-type">
-                              {activity.resource
-                                ? "Archivo adjunto"
-                                : activity.description || "Sin recurso adjunto"}
+                              {delivery?.referencia_minio?.trim()
+                                ? "Evidencia adjunta"
+                                : "Sin evidencia adjunta"}
                             </span>
-                            <span
-                              className="material-symbols-outlined btn-link-activity"
-                              aria-label="ver actividad"
-                              onClick={() => setActiveModal("viewPDF")}
-                            >
-                              arrow_outward
-                            </span>
+                            {delivery?.referencia_minio?.trim() && (
+                              <button
+                                type="button"
+                                className="material-symbols-outlined btn-link-activity"
+                                aria-label="Ver evidencia del alumno"
+                                onClick={() =>
+                                  openPdf(
+                                    delivery.referencia_minio,
+                                    "Evidencia de alumno",
+                                  )
+                                }
+                              >
+                                arrow_outward
+                              </button>
+                            )}
                           </div>
                         </div>
                         <div className="actions-activity" data-label="Acciones">
@@ -657,13 +682,21 @@ function ActivitiesContent() {
                               ? "Archivo adjunto"
                               : activity.description || "Sin recurso adjunto"}
                           </span>
-                          <span
-                            className="material-symbols-outlined btn-link-activity"
-                            aria-label="Eliminar actividad"
-                            onClick={() => setActiveModal("viewPDF")}
-                          >
-                            arrow_outward
-                          </span>
+                          {activity.resource && (
+                            <button
+                              type="button"
+                              className="material-symbols-outlined btn-link-activity"
+                              aria-label="Ver recurso de actividad"
+                              onClick={() =>
+                                openPdf(
+                                  activity.resource,
+                                  "Visualizar recurso de actividad",
+                                )
+                              }
+                            >
+                              arrow_outward
+                            </button>
+                          )}
                         </div>
                         <div className="btn-modify-activity">
                           <ModifyActivity
@@ -703,7 +736,11 @@ function ActivitiesContent() {
         <DeleteActivityModal onClose={() => setActiveModal(null)} />
       )}
       {activeModal === "viewPDF" && (
-        <ViewPDF onClose={() => setActiveModal(null)} />
+        <ViewPDF
+          source={selectedPdf?.source}
+          title={selectedPdf?.title}
+          onClose={() => setActiveModal(null)}
+        />
       )}
     </section>
   );

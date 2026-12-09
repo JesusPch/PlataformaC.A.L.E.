@@ -4,7 +4,12 @@ import {
   ModalPDFCardCale,
 } from "../styled_components/styled_components";
 
-function ViewPDF({ studentId, onClose }) {
+function ViewPDF({
+  studentId,
+  source,
+  title = "Comprobante de inscripción",
+  onClose,
+}) {
   const [pdfUrl, setPdfUrl] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -14,15 +19,21 @@ function ViewPDF({ studentId, onClose }) {
     let objectUrl;
 
     async function loadReceipt() {
+      setIsLoading(true);
+      setError("");
+      setPdfUrl("");
+
+      if (source) {
+        setPdfUrl(source);
+        setIsLoading(false);
+        return;
+      }
+
       if (studentId === null || studentId === undefined) {
         setError("No se seleccionó un alumno.");
         setIsLoading(false);
         return;
       }
-
-      setIsLoading(true);
-      setError("");
-      setPdfUrl("");
 
       try {
         const response = await fetch(
@@ -79,7 +90,7 @@ function ViewPDF({ studentId, onClose }) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [studentId]);
+  }, [studentId, source]);
 
   return (
     <ModalOverlayCale onClick={onClose}>
@@ -91,14 +102,14 @@ function ViewPDF({ studentId, onClose }) {
           <div className="pdf-modal-header">
             <div>
               <span className="material-symbols-outlined docs-icon">docs</span>
-              <span className="modal-title">Comprobante de inscripción</span>
+              <span className="modal-title">{title}</span>
             </div>
             <span
               onClick={onClose}
               className="material-symbols-outlined close-icon"
               role="button"
               tabIndex={0}
-              aria-label="Cerrar comprobante"
+              aria-label={`Cerrar ${title.toLocaleLowerCase()}`}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
@@ -110,13 +121,17 @@ function ViewPDF({ studentId, onClose }) {
             </span>
           </div>
           <div className="pdf-container">
-            {isLoading && <p role="status">Cargando comprobante...</p>}
+            {isLoading && (
+              <p role="status">
+                {source ? "Cargando archivo..." : "Cargando comprobante..."}
+              </p>
+            )}
             {!isLoading && error && <p role="alert">{error}</p>}
             {!isLoading && !error && pdfUrl && (
               <iframe
                 className="pdf-viewer"
                 src={pdfUrl}
-                title="Comprobante de inscripción"
+                title={title}
               />
             )}
           </div>

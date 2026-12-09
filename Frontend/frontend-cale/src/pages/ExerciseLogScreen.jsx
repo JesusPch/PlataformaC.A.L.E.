@@ -15,12 +15,28 @@ import wordAPdf from "../assets/word-a-pdf.png";
 import wordAPdf2 from "../assets/word-a-pdf2.png";
 import ViewGif from "../modals/ViewGifModal.jsx";
 import { useAdminActivitiesList } from "../hooks/useAdminActivitiesList";
+import ShowRejectionMessage from "../modals/ShowRejectionMessage.jsx";
 
+function getReviewStatus(status) {
+  switch (status?.trim().toLocaleLowerCase()) {
+    case "pendiente":
+      return "pending";
+    case "autorizado":
+      return "approved";
+    case "rechazado":
+      return "rejected";
+    default:
+      return "unsubmitted";
+  }
+}
 
 function StudentExerciseLogScreen() {
 
   const strings = StringsCale();
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [activeModal, setActiveModal] = useState(null);
+  const [selectedRejectionMessage, setSelectedRejectionMessage] = useState("");
 
   const toggleModel = () => {
     setIsModalOpen(!isModalOpen);
@@ -32,8 +48,6 @@ function StudentExerciseLogScreen() {
     error: activitiesError,
   } = useAdminActivitiesList();
 
-  var n = 0;
-
   return (
     <section className="exercise-log">
       <article className="exercise-list">
@@ -42,34 +56,70 @@ function StudentExerciseLogScreen() {
         </p>
         <div className="exercise-box">
           {
-            activities.map((activity) => {
-              n += 1;
+            activities.map((activity, index) => {
+              const status = getReviewStatus(activity.estado_revision);
+              const rejectionMessage = activity.mensaje_rechazo?.trim() || "";
+
               return (
-              <div key={activity.id} className="exercise-row">
-                <ActivityCircle className="exercise-number">{n + "."}</ActivityCircle>
-                <div className="exercise-info">
-                  <span>{activity.name}</span>
-                  <div className="exercise-download">
-                    <a
-                      href={activity.resource}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Ver PDF"
-                    >
-                      {strings.pdfInstructions}
-                      <span className="material-symbols-outlined icono-pdf">
-                        picture_as_pdf
-                      </span>
-                    </a>
+                <div key={activity.id} className="exercise-row">
+                  <ActivityCircle className="exercise-number">{index + 1}.</ActivityCircle>
+                  <div className="exercise-info">
+                    <span>{activity.name}</span>
+                    <div className="exercise-download">
+                      <a
+                        href={activity.resource}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Ver PDF"
+                      >
+                        {strings.pdfInstructions}
+                        <span className="material-symbols-outlined icono-pdf">
+                          picture_as_pdf
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                  <ButtonCale as="label" className="btn-upload">
+                    {strings.btnSendFile}
+                    <span className="material-symbols-outlined">upload</span>
+                    <input type="file" accept="application/pdf" hidden />
+                  </ButtonCale>
+                  <div className="status-container">
+                    {status === "approved" && (
+                      <div className="status-approved" aria-label="Estado: Autorizado">
+                        <span className="material-symbols-outlined approved" aria-hidden="true">
+                          check
+                        </span>
+                        <span className="status-label">Autorizado</span>
+                      </div>
+                    )}
+                    {status === "rejected" && (
+                      <div className="status-rejection-container">
+                        <span className="material-symbols-outlined rejected" aria-hidden="true">
+                          close
+                        </span>
+                        <span className="status-label">Rechazado</span>
+                        <button
+                          type="button"
+                          className="material-symbols-outlined rejection-message"
+                          aria-label="Ver motivo del rechazo"
+                          onClick={() => {
+                            setSelectedRejectionMessage(rejectionMessage);
+                            setActiveModal("showRejectionMessage");
+                          }}
+                        >
+                          live_help
+                        </button>
+                      </div>
+                    )}
+                    {status === "pending" && (
+                      <span className="pending">En revisión</span>
+                    )}
+                    {status === "unsubmitted" && (
+                      <span className="status-label">Sin entregar</span>
+                    )}
                   </div>
                 </div>
-                <ButtonCale as="label" className="btn-upload">
-                  {strings.btnSendFile}
-                  <span className="material-symbols-outlined">upload</span>
-                  <input type="file" accept="application/pdf" hidden />
-                </ButtonCale>
-                <StatusCircleCale className="sin-entregar" />
-              </div>
               )
             })
           }
@@ -134,6 +184,14 @@ function StudentExerciseLogScreen() {
       </article>
 
       {isModalOpen && <ViewGif onClose={() => setIsModalOpen(false)} />}
+      {activeModal === "showRejectionMessage" && (
+        <ShowRejectionMessage
+          rejectionMessage={
+            selectedRejectionMessage || "No se proporcionó un motivo de rechazo."
+          }
+          onClose={() => setActiveModal(null)}
+        />
+      )}
     </section>
   );
 }

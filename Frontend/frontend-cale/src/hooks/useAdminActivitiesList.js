@@ -16,6 +16,8 @@ function mapActivity(activity) {
     name: activity.titulo_actividad,
     resource: activity.pdf_actividad_key || "",
     description: activity.descripcion || "",
+    estado_revision: activity.estado_revision,
+    mensaje_rechazo: activity.mensaje_rechazo,
   };
 }
 
