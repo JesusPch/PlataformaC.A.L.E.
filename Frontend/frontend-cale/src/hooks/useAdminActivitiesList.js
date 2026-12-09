@@ -15,7 +15,8 @@ function mapActivity(activity) {
     id: activity.id_actividad,
     name: activity.titulo_actividad,
     resource: activity.pdf_actividad_key || "",
-    description: activity.descripcion || "",
+    link: activity.enlace || "",
+    requiredHours: Number(activity.horas_requeridas) || 0,
     estado_revision: activity.estado_revision,
     mensaje_rechazo: activity.mensaje_rechazo,
   };
@@ -44,9 +45,14 @@ async function readApiResponse(response, fallbackMessage) {
   return result;
 }
 
-function createFormData({ name, file, resource }, includeAdminId = false) {
+function createFormData(
+  { name, file, link, hours },
+  includeAdminId = false,
+) {
   const formData = new FormData();
   formData.append("titulo_actividad", name.trim());
+  formData.append("horas_requeridas", String(hours ?? 0));
+  formData.append("enlace", link || "");
 
   if (includeAdminId) {
     const adminId = sessionStorage.getItem("adminId");
@@ -58,8 +64,6 @@ function createFormData({ name, file, resource }, includeAdminId = false) {
 
   if (file) {
     formData.append("file", file);
-  } else {
-    formData.append("pdf_actividad_key", resource || "");
   }
 
   return formData;

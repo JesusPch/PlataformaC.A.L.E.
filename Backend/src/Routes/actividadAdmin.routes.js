@@ -1,8 +1,16 @@
 const { Router } = require('express');
 const router = Router();
-const { crearActividad, obtenerActividades } = require('../Controllers/actividadAdmin.controller');
+const {
+  cargarPdfActividad,
+  crearActividad,
+  actualizarActividad,
+  obtenerActividades,
+  obtenerPdfActividad
+} = require('../Controllers/actividadAdmin.controller');
 
-router.post('/', crearActividad);
+router.post('/', cargarPdfActividad, crearActividad);
+router.put('/:id_actividad', cargarPdfActividad, actualizarActividad);
 router.get('/', obtenerActividades);
+router.get('/:id_actividad/pdf', obtenerPdfActividad);
 
 module.exports = router;

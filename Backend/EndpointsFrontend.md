@@ -4,7 +4,7 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 
 ## Convenciones de MinIO
 
-- El frontend carga y recupera archivos directamente de MinIO; el API solo guarda referencias de objeto.
+- El frontend no recibe credenciales de MinIO. Para crear actividades envía el PDF al API; el backend lo guarda en MinIO y guarda su clave en la base de datos.
 - `pdf_registro_key` identifica el recibo de inscripción; `pdf_actividad_key`, el PDF del catálogo; `referencia_minio`, la evidencia entregada por el alumno.
 - Las referencias no necesariamente son URL públicas. No guardar credenciales permanentes de MinIO en el frontend; definir carga/acceso con permisos limitados o URLs firmadas.
 - Los recibos usan `pdf-registro`, las evidencias `entregas-alumnos` y los PDFs del catálogo `actividades-admin`; sus campos de referencia guardan claves de objeto, no nombres de bucket ni URLs.
@@ -22,9 +22,10 @@ Inventario único de rutas del backend relacionadas con las pantallas del fronte
 | S4 | `PATCH /api/alumnos/:id/estado` | Implementado con limitaciones | Cambiar estado a `autorizado`, `no autorizado`, `rechazado` o `liberado`. Para `rechazado`, requiere `motivo_rechazo`; el motivo se borra al cambiar a otro estado. Al liberar, registra `fecha_liberacion`. No comprueba progreso/horas ni verifica que quien llama sea administrador. |
 | D1 | `POST /api/admins` | Implementado | Crear administrador. La respuesta actual incluye la contraseña; corregir antes de usar con credenciales reales. |
 | D2 | `GET /api/admins` | Implementado | Listar administradores sin incluir sus contraseñas. |
-| C1 | `POST /api/actividades-admin` | Implementado | Crear una actividad del catálogo en `actividad_admin` con `titulo_actividad`, `id_usuario`, `descripcion` y referencia MinIO `pdf_actividad_key`. No recibe el PDF ni asigna la actividad a alumnos que ya existían. |
-| C2 | `GET /api/actividades-admin` | Implementado | Mostrar el catálogo de actividades y los datos básicos del administrador que las creó. El frontend usa `pdf_actividad_key` para abrir el recurso desde MinIO. |
-| C3 | `PUT` o `PATCH /api/actividades-admin/:id_actividad` | Pendiente | Modificar título, descripción o referencia del PDF desde el botón “Modificar”. |
+| C1 | `POST /api/actividades-admin` | Implementado | Recibe `multipart/form-data` con `titulo_actividad`, `id_usuario`, `horas_requeridas` y opcionalmente `enlace` HTTP(S) y/o `file` PDF (máximo 5 MB). Guarda el PDF en `actividades-admin` y su clave en `pdf_actividad_key`. No asigna la actividad a alumnos que ya existían. |
+| C2 | `GET /api/actividades-admin` | Implementado | Mostrar el catálogo en orden de creación (`id_actividad` ascendente) y los datos básicos del administrador creador. Devuelve `horas_requeridas`, `enlace` y la clave `pdf_actividad_key` cuando hay PDF. |
+| C5 | `GET /api/actividades-admin/:id_actividad/pdf` | Implementado | El backend lee el PDF del bucket privado `actividades-admin` usando `pdf_actividad_key` y lo transmite como `application/pdf` para el visor. |
+| C3 | `PUT /api/actividades-admin/:id_actividad` | Implementado | Modifica título, horas requeridas y enlace; puede reemplazar el PDF. Si no se envía un archivo nuevo, conserva el PDF registrado. |
 | C4 | `DELETE /api/actividades-admin/:id_actividad` | Pendiente | Eliminar o desactivar una actividad desde el botón de cruz. Falta definir qué ocurre con asignaciones y evidencias existentes. |
 | E1 | `GET /api/actividades-alumno/alumno/:id_alumno` | Implementado con limitación | Listar las asignaciones/entregas de un alumno con información de la actividad. Solo responde si el alumno está `autorizado`; de lo contrario, `403`. El personal administrativo necesita otra consulta protegida para revisar alumnos en otros estados. |
 | E2 | `PUT /api/actividades-alumno/entregar/:id_evidencia` | Implementado | Guardar `referencia_minio` en una asignación existente tras comprobar el objeto en `entregas-alumnos`. Cambia `estado_revision` a `Pendiente`, registra `fecha_entrega` y limpia `mensaje_rechazo`. Solo permite la acción si el alumno está `autorizado`; si no, `403`. |
@@ -122,15 +123,15 @@ Crear alumno con una referencia MinIO (la contraseña de ejemplo es solo para pr
 }
 ```
 
-Crear una actividad con la clave del PDF ya cargado en MinIO:
+Crear una actividad con PDF y enlace opcional (el backend carga el PDF a MinIO):
 
-```json
-{
-  "titulo_actividad": "LISTENING | Everyday related topics B2",
-  "id_usuario": 1,
-  "descripcion": "Recurso de listening para nivel B2",
-  "pdf_actividad_key": "actividades/actividad-uuid.pdf"
-}
+```bash
+curl -X POST http://localhost:3001/api/actividades-admin \
+  -F "titulo_actividad=LISTENING | Everyday related topics B2" \
+  -F "id_usuario=1" \
+  -F "horas_requeridas=2" \
+  -F "enlace=https://example.com/recurso" \
+  -F "file=@./actividad.pdf;type=application/pdf"
 ```
 
 Guardar evidencia (el objeto debe existir en MinIO y el registro de asignación debe existir):

@@ -1,4 +1,5 @@
 const {
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
@@ -41,8 +42,7 @@ function getClient() {
   return client;
 }
 
-async function uploadPdf(objectKey, buffer) {
-  const bucketName = process.env.MINIO_BUCKET || 'pdf-registro';
+async function uploadPdfToBucket(bucketName, objectKey, buffer) {
   const s3Client = getClient();
   await s3Client.send(new HeadBucketCommand({ Bucket: bucketName }));
   await s3Client.send(new PutObjectCommand({
@@ -53,10 +53,33 @@ async function uploadPdf(objectKey, buffer) {
   }));
 }
 
+async function uploadPdf(objectKey, buffer) {
+  const bucketName = process.env.MINIO_BUCKET || 'pdf-registro';
+  return uploadPdfToBucket(bucketName, objectKey, buffer);
+}
+
+async function uploadActivityPdf(objectKey, buffer) {
+  return uploadPdfToBucket('actividades-admin', objectKey, buffer);
+}
+
+async function deleteActivityPdf(objectKey) {
+  return getClient().send(new DeleteObjectCommand({
+    Bucket: 'actividades-admin',
+    Key: objectKey
+  }));
+}
+
 async function downloadPdf(objectKey) {
   const bucketName = process.env.MINIO_BUCKET || 'pdf-registro';
   return getClient().send(new GetObjectCommand({
     Bucket: bucketName,
+    Key: objectKey
+  }));
+}
+
+async function downloadActivityPdf(objectKey) {
+  return getClient().send(new GetObjectCommand({
+    Bucket: 'actividades-admin',
     Key: objectKey
   }));
 }
@@ -70,4 +93,11 @@ async function objectExists(objectKey) {
   return true;
 }
 
-module.exports = { uploadPdf, downloadPdf, objectExists };
+module.exports = {
+  uploadPdf,
+  uploadActivityPdf,
+  deleteActivityPdf,
+  downloadPdf,
+  downloadActivityPdf,
+  objectExists
+};
