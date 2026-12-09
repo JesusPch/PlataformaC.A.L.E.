@@ -328,6 +328,7 @@
 }
 
 .layout-screen .modify-activity .btn-link-activity {
+  border: 0;
   cursor: pointer;
   font-weight: 500;
 
@@ -410,10 +411,37 @@
   gap: 5px;
 }
 
-.layout-screen .review-control > span {
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
+.layout-screen .review-control .review-status-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 22px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.layout-screen .review-control .status-sin-entregar {
+  background: var(--color-grisClaro);
+  color: var(--color-negroBajo);
+}
+
+.layout-screen .review-control .status-entregado {
+  background: var(--color-amarilloEnviado);
+  color: var(--color-negroBajo);
+}
+
+.layout-screen .review-control .status-autorizado {
+  background: var(--color-verdeAprobado);
+  color: var(--color-blanco);
+}
+
+.layout-screen .review-control .status-rechazado {
+  background: var(--color-rojoRechazado);
+  color: var(--color-blanco);
 }
 
 .layout-screen .actions-activity .review-toggle {
