@@ -203,14 +203,16 @@ function RequestsContent() {
             <span>{strings.placeHolderStudentLastName}</span>
             <span>{strings.placeHolderStudentAccountNumber}</span>
             {studentListView === "registered" && (
-              <ButtonReleaseCale
-                aria-label="Mostrar lista de alumnos liberados"
-                onClick={() => setActiveModal("released")}
-              >
-                {strings.btnShowReleasedStudentsListCale}
-              </ButtonReleaseCale>
+              <>
+                <ButtonReleaseCale
+                  aria-label="Mostrar lista de alumnos liberados"
+                  onClick={() => setActiveModal("released")}
+                >
+                  {strings.btnShowReleasedStudentsListCale}
+                </ButtonReleaseCale>
+                <span className="delete-student-label">Descartar</span>
+              </>
             )}
-            <span></span>
           </ListHeaderCale>
           <ListRowContainerCale className="request-table-rows">
             {isLoading && <p role="status">Cargando alumnos...</p>}
@@ -244,15 +246,17 @@ function RequestsContent() {
                       : strings.btnReleasedStudentCale}
                   </ButtonReleaseCale>
                 </div>
-                <div className="acciones" data-label="Acciones">
-                  <IconButtonCale
-                    className="btn-rechazar"
-                    aria-label="Eliminar alumno"
-                    onClick={() => setActiveModal("delete")}
-                  >
-                    <span className="material-symbols-outlined actions-icons">close</span>
-                  </IconButtonCale>
-                </div>
+                {studentListView === "registered" && (
+                  <div className="acciones" data-label="Acciones">
+                    <IconButtonCale
+                      className="btn-rechazar"
+                      aria-label="Eliminar alumno"
+                      onClick={() => setActiveModal("delete")}
+                    >
+                      <span className="material-symbols-outlined actions-icons">remove</span>
+                    </IconButtonCale>
+                  </div>
+                )}
               </ListRowCale>
             ))}
           </ListRowContainerCale>

@@ -16,7 +16,7 @@ function DeleteActivityModal({ onClose }) {
         <div className="modal-actions">
           <ModalButtonCale style={{padding: 20}} onClick={onClose}>{strings.btnCancel}</ModalButtonCale>
           <ModalButtonCale style={{padding: 20}} className="btn-salir" onClick={onClose}>
-            {strings.btnDelete}
+            {strings.btnDisable}
           </ModalButtonCale>
         </div>
       </ModalCardCale>
