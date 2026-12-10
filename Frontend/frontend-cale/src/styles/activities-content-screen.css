@@ -51,7 +51,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.layout-screen .dinamic-list-div > .student-summary {
+.layout-screen .dinamic-list-div>.student-summary {
   display: grid;
   grid-template-rows: auto auto;
   align-content: start;
@@ -59,7 +59,7 @@
   min-width: 0;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div {
+.layout-screen .dinamic-list-div>.student-summary>div {
   width: 100%;
   max-width: none;
   min-width: 0;
@@ -68,40 +68,40 @@
   border-radius: 10px;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:first-child {
+.layout-screen .dinamic-list-div>.student-summary>div:first-child {
   background: var(--color-azulMasBajo);
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:nth-child(2) {
+.layout-screen .dinamic-list-div>.student-summary>div:nth-child(2) {
   background: var(--color-grisClaro);
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:first-child h2 {
+.layout-screen .dinamic-list-div>.student-summary>div:first-child h2 {
   font-size: 16px;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:nth-child(2) > div {
+.layout-screen .dinamic-list-div>.student-summary>div:nth-child(2)>div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 6px;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:nth-child(2) h3 {
+.layout-screen .dinamic-list-div>.student-summary>div:nth-child(2) h3 {
   grid-column: 1 / -1;
   font-size: 15px;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:nth-child(2) > div > span {
+.layout-screen .dinamic-list-div>.student-summary>div:nth-child(2)>div>span {
   font-size: 16px;
 }
 
-.layout-screen .dinamic-list-div > .student-summary > div:nth-child(2) > div > div {
+.layout-screen .dinamic-list-div>.student-summary>div:nth-child(2)>div>div {
   width: 100%;
   height: 12px;
 }
 
-.layout-screen .dinamic-list-div > .activities-table {
+.layout-screen .dinamic-list-div>.activities-table {
   width: 100%;
   min-width: 0;
   min-height: 0;
@@ -223,7 +223,7 @@
   font-size: 12px;
 }
 
-.layout-screen .table-container > div:first-child > button {
+.layout-screen .table-container>div:first-child>button {
   justify-self: end;
   width: auto;
   min-width: 0;
@@ -232,7 +232,8 @@
   font-size: 11px;
 }
 
-.layout-screen .activities-list .activities-list-head > div { /*Div de botones de admin y alumno*/
+.layout-screen .activities-list .activities-list-head>div {
+  /*Div de botones de admin y alumno*/
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -241,10 +242,11 @@
 }
 
 .layout-screen .btn-actividades-admin,
- .layout-screen .btn-actividades-alumno { /*Botones de admin y alumno*/
+.layout-screen .btn-actividades-alumno {
+  /*Botones de admin y alumno*/
   font-size: 10px;
   justify-self: center;
-  align-content:center;
+  align-content: center;
   border-radius: 10px;
   width: auto;
   height: auto;
@@ -364,6 +366,7 @@
   padding: 2px;
   place-items: center;
   border-radius: 5px;
+  text-decoration: none;
   background: var(--color-oroUas);
   color: var(--color-blanco);
   font-size: 14px;
@@ -383,14 +386,18 @@
   justify-content: flex-end;
   align-items: center;
   min-width: 0;
-  gap: 8px;
 }
 
-.layout-screen .actions-activity button {
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  min-height: 20px;
+.layout-screen .actions-activity .actions-icons {
+  font-size: 16px;
+}
+
+.layout-screen .actions-activity .btn-disable {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+  background: var(--color-rojoRechazado);
 }
 
 .layout-screen .activities-row:focus-within {
@@ -510,14 +517,14 @@
   background: var(--color-grisClaro);
 }
 
-.layout-screen .review-option > span:first-child {
+.layout-screen .review-option>span:first-child {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
   border: 0;
 }
 
-.layout-screen .review-option > span:last-child {
+.layout-screen .review-option>span:last-child {
   font-size: 14px;
   white-space: nowrap;
 }
@@ -528,11 +535,6 @@
   font-size: 10px;
   line-height: 1.2;
   overflow-wrap: anywhere;
-}
-
-.layout-screen .actions-icons {
-  padding: 5px;
-  font-size: 16px;
 }
 
 @media (max-width: 768px) {
@@ -589,7 +591,7 @@
     grid-template-rows: minmax(160px, 38vh);
   }
 
-  .layout-screen .dinamic-list-div > .student-summary {
+  .layout-screen .dinamic-list-div>.student-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
   }
@@ -762,7 +764,7 @@
 }
 
 @media (max-width: 380px) {
-  .layout-screen .dinamic-list-div > .student-summary {
+  .layout-screen .dinamic-list-div>.student-summary {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -811,7 +813,7 @@
     padding: 6px;
   }
 
-  .layout-screen .table-container .students-header > span {
+  .layout-screen .table-container .students-header>span {
     padding: 4px 0;
   }
 
@@ -824,20 +826,20 @@
     gap: 6px;
   }
 
-  .layout-screen .table-container > div:first-child,
-  .layout-screen .activities-table > div:first-child {
+  .layout-screen .table-container>div:first-child,
+  .layout-screen .activities-table>div:first-child {
     gap: 7px;
     padding: 7px 10px;
     font-size: 11px;
   }
 
-  .layout-screen .table-rows > div,
-  .layout-screen .activity-rows > div {
+  .layout-screen .table-rows>div,
+  .layout-screen .activity-rows>div {
     gap: 6px;
     padding: 5px 10px;
   }
 
-  .layout-screen .table-rows > div {
+  .layout-screen .table-rows>div {
     font-size: 10px;
   }
 
@@ -845,7 +847,7 @@
     gap: 8px;
   }
 
-  .layout-screen .progress-layout > div {
+  .layout-screen .progress-layout>div {
     width: 80px;
     height: 12px;
   }
@@ -858,7 +860,7 @@
     font-size: 10px;
   }
 
-  .layout-screen .table-container > div:first-child > button {
+  .layout-screen .table-container>div:first-child>button {
     min-height: 22px;
     padding: 3px 6px;
     border-radius: 6px;

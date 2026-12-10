@@ -117,6 +117,10 @@
   font-size: 11px;
 }
 
+.requests-content .request-table .delete-student-label {
+  text-align: right;
+}
+
 .requests-content .list-top .btn-registered-students,
 .requests-content .list-top .btn-struggling-students {
   font-size: 10px;

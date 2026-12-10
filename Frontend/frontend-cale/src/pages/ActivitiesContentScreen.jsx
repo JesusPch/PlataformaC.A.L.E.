@@ -7,9 +7,9 @@ import {
   ListContainerCale,
   ListRowContainerCale,
   ListHeaderCale,
-  ButtonReleaseCale,
   ListRowCale,
   ButtonCale,
+  IconButtonCale,
   DeleteActivityButton,
   ModifyActivity,
   ProgressContainer,
@@ -29,6 +29,7 @@ import ModifyActivityModal from "../modals/ModifyActivityModal";
 
 import { useListStudentSelect } from "../hooks/useListStudentSelect";
 import ViewPDF from "../modals/ViewPDFModal";
+import { href } from "react-router-dom";
 
 function getReviewStatus(delivery) {
   if (!delivery?.referencia_minio?.trim()) {
@@ -697,9 +698,9 @@ function ActivitiesContent() {
                       >
                         <div className="view-activity">
                           <span className="resource-type">
-                            {activity.resource
-                              ? "Archivo PDF adjunto"
-                              : activity.link || "Sin recurso adjunto"}
+                            {activity.resource || activity.link
+                              ? "Recurso de actividad adjunto"
+                              : "Sin recurso adjunto"}
                           </span>
                           {activity.resource && (
                             <button
@@ -716,6 +717,18 @@ function ActivitiesContent() {
                               arrow_outward
                             </button>
                           )}
+                          {activity.link && (
+                            <a
+                              type="button"
+                              className="material-symbols-outlined btn-link-activity"
+                              aria-label="Ver recurso de actividad"
+                              href={activity.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              link
+                            </a>
+                          )}
                         </div>
                         <div className="btn-modify-activity">
                           <ModifyActivity
@@ -728,14 +741,15 @@ function ActivitiesContent() {
                         </div>
                       </div>
                       <div className="actions-activity" data-label="Acciones">
-                        <DeleteActivityButton
+                        <IconButtonCale
                           aria-label="Eliminar actividad"
+                          className="btn-disable"
                           onClick={() => setActiveModal("delete")}
                         >
                           <span className="material-symbols-outlined actions-icons">
                             close
                           </span>
-                        </DeleteActivityButton>
+                        </IconButtonCale>
                       </div>
                     </ListRowCale>
                   ))}
