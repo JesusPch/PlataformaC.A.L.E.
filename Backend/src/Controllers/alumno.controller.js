@@ -241,7 +241,7 @@ const cambiarEstadoAlumno = async (req, res) => {
   try {
     const { id } = req.params;
     const { estado, motivo_rechazo } = req.body || {};
-    const estadosPermitidos = ['no autorizado', 'autorizado', 'rechazado', 'liberado'];
+    const estadosPermitidos = ['no autorizado', 'autorizado', 'rechazado', 'liberado', 'rezagado'];
 
     if (!estadosPermitidos.includes(estado)) {
       return res.status(400).json({ ok: false, message: 'El estado indicado no es válido' });
@@ -267,6 +267,8 @@ const cambiarEstadoAlumno = async (req, res) => {
     alumno.motivo_rechazo = estado === 'rechazado' ? motivoLimpio : null;
     if (estado === 'liberado') {
       alumno.fecha_liberacion = new Date();
+    } else if (estado === 'autorizado') {
+      alumno.fecha_liberacion = null;
     }
     await alumno.save();
 
