@@ -336,13 +336,35 @@
 .released-students-modal .request-table-rows>div {
   grid-auto-flow: row;
   grid-auto-columns: auto;
-  grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr;
+  grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr auto;
 }
 
 .released-students-modal .request-table-rows {
   flex: 1;
   min-height: 0;
   gap: 10px;
+}
+
+.released-students-modal .btn-return-student {
+  justify-self: center;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-azulUas);
+  color: var(--color-blanco);
+  font-family: "Montserrat", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.released-students-modal .btn-return-student:hover:not(:disabled) {
+  background: var(--color-azulUasHover);
+}
+
+.released-students-modal .btn-return-student:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 @media (max-width: 640px) {

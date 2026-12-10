@@ -119,6 +119,8 @@ function StringsCale() {
     deleteActivityTitle: "¿Deshabilitar actividad?",
     btnDisable: "Deshabilitar",
     deleteStudentTitle: "¿Mover al alumno a la lista de rezagados?",
+    moveStudentToStrugglingDescription:
+      "El Alumno no concluyo a tiempo las actividades en el plazo establecido.",
     deleteDateTitle: "¿Eliminar fecha?",
     acceptRequestTitle: "¿Aceptar petición de registro?",
     rejectRequestTitle: "¿Rechazar petición de registro?",

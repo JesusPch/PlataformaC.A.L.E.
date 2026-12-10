@@ -26,6 +26,10 @@ function RequestsContent() {
   const [activeModal, setActiveModal] = useState(null);
   const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [studentListView, setStudentListView] = useState("registered");
+  const [releasingStudentId, setReleasingStudentId] = useState(null);
+  const [releaseError, setReleaseError] = useState("");
+  const [reincorporatingStudentId, setReincorporatingStudentId] = useState(null);
+  const [reincorporateError, setReincorporateError] = useState("");
 
   const { students, isLoading, error, refreshStudents } = useShowStudentList();
 
@@ -36,9 +40,8 @@ function RequestsContent() {
   };
 
   const normalizedSearch = search.trim().toLocaleLowerCase();
-  const registeredStudents = students.filter((student) =>
-    student.status === "autorizado" || student.status === "liberado",
-  );
+  const registeredStudents = students.filter((student) => student.status === "autorizado");
+  const releasedStudents = students.filter((student) => student.status === "liberado");
   const strugglingStudents = students.filter(
     (student) => student.status === "rezagado",
   );
@@ -55,6 +58,68 @@ function RequestsContent() {
       .toLocaleLowerCase()
       .includes(normalizedSearch),
   );
+
+  const handleReleaseStudent = async (studentId) => {
+    setReleaseError("");
+    setReincorporateError("");
+    setReleasingStudentId(studentId);
+
+    try {
+      const response = await fetch(`/api/alumnos/${studentId}/estado`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: "liberado" }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || result.ok !== true) {
+        throw new Error(
+          result.message || result.error || "No se pudo liberar al alumno.",
+        );
+      }
+
+      refreshStudents();
+    } catch (requestError) {
+      setReleaseError(
+        requestError instanceof Error
+          ? requestError.message
+          : "No se pudo liberar al alumno.",
+      );
+    } finally {
+      setReleasingStudentId(null);
+    }
+  };
+
+  const handleReincorporateStudent = async (studentId) => {
+    setReleaseError("");
+    setReincorporateError("");
+    setReincorporatingStudentId(studentId);
+
+    try {
+      const response = await fetch(`/api/alumnos/${studentId}/estado`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado: "autorizado" }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || result.ok !== true) {
+        throw new Error(
+          result.message || result.error || "No se pudo reincorporar al alumno.",
+        );
+      }
+
+      refreshStudents();
+    } catch (requestError) {
+      setReincorporateError(
+        requestError instanceof Error
+          ? requestError.message
+          : "No se pudo reincorporar al alumno.",
+      );
+    } finally {
+      setReincorporatingStudentId(null);
+    }
+  };
 
   return (
     <section className="requests-content">
@@ -198,6 +263,9 @@ function RequestsContent() {
           </SearchBarContainerCale>
         </div>
         <ListContainerCale className="request-table">
+          {(releaseError || reincorporateError) && (
+            <p role="alert">{releaseError || reincorporateError}</p>
+          )}
           <ListHeaderCale>
             <span>{strings.placeHolderStudentName}</span>
             <span>{strings.placeHolderStudentLastName}</span>
@@ -240,18 +308,41 @@ function RequestsContent() {
                       : strings.btnReleasedStudentCale
                   }
                 >
-                  <ButtonReleaseCale className="btn-release">
+                  <ButtonReleaseCale
+                    className="btn-release"
+                    type="button"
+                    disabled={
+                      (studentListView === "registered" &&
+                        releasingStudentId !== null) ||
+                      (studentListView === "struggling" &&
+                        reincorporatingStudentId !== null)
+                    }
+                    onClick={() => {
+                      if (studentListView === "registered") {
+                        handleReleaseStudent(student.id);
+                      } else {
+                        handleReincorporateStudent(student.id);
+                      }
+                    }}
+                  >
                     {studentListView === "struggling"
-                      ? strings.btnReincorporateStudentCale
-                      : strings.btnReleasedStudentCale}
+                      ? reincorporatingStudentId === student.id
+                        ? "Reincorporando..."
+                        : strings.btnReincorporateStudentCale
+                      : releasingStudentId === student.id
+                        ? "Liberando..."
+                        : strings.btnReleasedStudentCale}
                   </ButtonReleaseCale>
                 </div>
                 {studentListView === "registered" && (
                   <div className="acciones" data-label="Acciones">
                     <IconButtonCale
                       className="btn-rechazar"
-                      aria-label="Eliminar alumno"
-                      onClick={() => setActiveModal("delete")}
+                      aria-label="Mover alumno a rezagados"
+                      onClick={() => {
+                        setSelectedStudentId(student.id);
+                        setActiveModal("delete");
+                      }}
                     >
                       <span className="material-symbols-outlined actions-icons">remove</span>
                     </IconButtonCale>
@@ -282,7 +373,15 @@ function RequestsContent() {
           />
         )}
         {activeModal === "delete" && (
-          <DeleteStudentModal onClose={() => setActiveModal(null)} />
+          <DeleteStudentModal
+            studentId={selectedStudentId}
+            onClose={() => setActiveModal(null)}
+            onMoved={() => {
+              refreshStudents();
+              setActiveModal(null);
+              setSelectedStudentId(null);
+            }}
+          />
         )}
         {activeModal === "viewPDF" && (
           <ViewPDF
@@ -297,7 +396,11 @@ function RequestsContent() {
           />
         )}
         {activeModal === "released" && (
-          <ReleasedStudentListModal onClose={() => setActiveModal(null)} />
+          <ReleasedStudentListModal
+            students={releasedStudents}
+            onClose={() => setActiveModal(null)}
+            onReturned={refreshStudents}
+          />
         )}
       </article>
     </section>
