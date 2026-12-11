@@ -4,7 +4,9 @@ import {
   CardView,
   ActivityCircle,
   ButtonCale,
-  StatusCircleCale
+  StatusCircleCale,
+  ListHeaderCale,
+  IconButtonCale
 } from "../styled_components/styled_components.js";
 import StringsCale from "../constants/strings.js";
 import pdfPrueba from "../assets/instrucciones-prueba.pdf";
@@ -55,6 +57,13 @@ function StudentExerciseLogScreen() {
           {strings.exerciseCardInstruction}
         </p>
         <div className="exercise-box">
+          <ListHeaderCale className="exercise-header">
+            <span>N°</span>
+            <span>Nombre de actividad</span>
+            <span>Recursos de actividad</span>
+            <span>Entrega</span>
+            <span>Retroalimentación</span>
+          </ListHeaderCale>
           {
             activities.map((activity, index) => {
               const status = getReviewStatus(activity.estado_revision);
@@ -63,27 +72,76 @@ function StudentExerciseLogScreen() {
               return (
                 <div key={activity.id} className="exercise-row">
                   <ActivityCircle className="exercise-number">{index + 1}.</ActivityCircle>
+                  <span>{activity.name}</span>
                   <div className="exercise-info">
-                    <span>{activity.name}</span>
                     <div className="exercise-download">
-                      <a
-                        href={activity.resource}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Ver PDF"
-                      >
-                        {strings.pdfInstructions}
-                        <span className="material-symbols-outlined icono-pdf">
-                          picture_as_pdf
-                        </span>
-                      </a>
+                      {activity.resource && (
+                        <a
+                          href={activity.resource}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label="Ver PDF"
+                        >
+                          {strings.pdfInstructions}
+                          <span className="material-symbols-outlined icono-pdf">
+                            picture_as_pdf
+                          </span>
+                        </a>
+                      )}
+                      {activity.link && (
+                        <a
+                          href={activity.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label="Ir a enlace"
+                        >
+                          {strings.linkActivity}
+                          <span className="material-symbols-outlined icono-link">
+                            link
+                          </span>
+                        </a>
+                      )}
                     </div>
                   </div>
-                  <ButtonCale as="label" className="btn-upload">
-                    {strings.btnSendFile}
-                    <span className="material-symbols-outlined">upload</span>
-                    <input type="file" accept="application/pdf" hidden />
-                  </ButtonCale>
+                  <div className="upload-container">
+                    {status === "unsubmitted" ? (
+                      <>
+                        <div className="upload-row">
+                          <ButtonCale as="label" className="btn-upload">
+                            {strings.btnSendFile}
+                            <span className="material-symbols-outlined">upload</span>
+                            <input type="file" accept="application/pdf" hidden />
+                          </ButtonCale>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="upload-row">
+                          <span>Nombre archivo</span>
+                          <a
+                            href={activity.resource}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Ver PDF de evidencia"
+                          >
+                            <span className="material-symbols-outlined icono-pdf">
+                              picture_as_pdf
+                            </span>
+                          </a>
+                          <span className="material-symbols-outlined btn-disable">
+                            close
+                          </span>
+                        </div>
+                        <div className="upload-row">
+                          <ButtonCale as="label" className="btn-upload">
+                            {strings.btnChangeFile}
+                            <span className="material-symbols-outlined">upload</span>
+                            <input type="file" accept="application/pdf" hidden />
+                          </ButtonCale>
+                        </div>
+                      </>
+                    )}
+                  </div>
                   <div className="status-container">
                     {status === "approved" && (
                       <div className="status-approved" aria-label="Estado: Autorizado">

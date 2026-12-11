@@ -63,6 +63,7 @@ function StringsCale() {
     navExercises: "Bitácora de Ejercicios",
     navRule: "Reglamento CALE",
     btnSendFile: "Subir",
+    btnChangeFile: "Modificar",
     altRuleProtocol: "Protocolo de uso de las instalaciones de CALE",
     altRuleComputerCenter: "Reglamento del centro de cómputo CALE",
     exerciseCardInstruction:
@@ -87,7 +88,8 @@ function StringsCale() {
     searchStudent: "Buscar alumno",
     makeActivity: "Crear Actividad",
     modifyActivity: "Modificar Actividad",
-    pdfInstructions: "Visualizar el PDF de Instrucciones",
+    pdfInstructions: "PDF de Instrucciones",
+    linkActivity: "Enlace de actividad",
     activityStatusTitle: "Estado de la Actividad",
     statusNotSent: "Sin entregar.",
     statusAuthorized: "Autorizado.",
