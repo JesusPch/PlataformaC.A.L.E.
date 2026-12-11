@@ -1,7 +1,7 @@
 # Cambios del Frontend — 2026-12-09
 
 ## Pantalla de actividades
-
+- Se soluciono el error de el span de visualizar actividades siendo reemplazado por el link de la actividad, ahora mostrando un boton exclusivo para los links.
 - Se ajustó el botón para eliminar actividades para que coincida en tamaño con los botones de la pantalla de Solicitudes: 24 × 24 px.
 - Se igualó a 16 px el tamaño del icono de cierre y se definieron reglas CSS explícitas para el botón.
 
