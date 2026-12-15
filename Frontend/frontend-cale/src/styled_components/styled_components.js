@@ -471,17 +471,195 @@ export const ModalCardCale = styled.div`
 `;
 
 export const ModalGifCardCale = styled(ModalCardCale)`
-  align-items: flex-start;
-  gap: 20px;
-  width: 70vw;
-  max-width: 90vw;
-  max-height: 90vh;
+  align-items: stretch;
+  gap: 0;
+  width: min(92vw, 940px);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-lightBlue);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(3, 33, 99, 0.25);
+  text-align: left;
+
+  .gif-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 20px;
+    background: var(--color-azulUas);
+    border-bottom: 3px solid var(--color-doradoClaro);
+  }
+
+  .gif-modal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .gif-modal-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--color-azulUasHover);
+    color: var(--color-doradoClaro);
+    border: 1px solid rgba(196, 158, 13, 0.35);
+    font-size: 21px;
+  }
+
+  .gif-modal-headings {
+    min-width: 0;
+  }
+
+  .gif-modal-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-doradoClaro);
+  }
+
+  .gif-modal-title {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  .gif-modal-close {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: var(--color-doradoClaro);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-doradoClaro);
+      outline-offset: 2px;
+    }
+  }
+
+  .gif-modal-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 220px;
+    box-sizing: border-box;
+    padding: 18px 20px;
+    background: var(--color-blanco);
+  }
+
+  .gif-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-lightBlue);
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(8, 51, 143, 0.06);
+  }
 
   .gif-styles {
+    display: block;
     width: 100%;
     height: auto;
-    max-height: 75vh;
+    max-height: calc(100dvh - 230px);
     object-fit: contain;
+    border-radius: 6px;
+  }
+
+  .gif-loading {
+    margin: 0;
+    padding: 40px 16px;
+    color: var(--color-azulUas);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .gif-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 20px;
+    border-top: 1px solid var(--color-lightBlue);
+    background: #ffffff;
+  }
+
+  .gif-modal-caption {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-negroBajo);
+    line-height: 1.4;
+  }
+
+  @media screen and (max-width: 600px) {
+    .gif-modal-header {
+      padding: 12px 14px;
+    }
+
+    .gif-modal-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 18px;
+    }
+
+    .gif-modal-eyebrow {
+      font-size: 10px;
+    }
+
+    .gif-modal-title {
+      font-size: 14px;
+    }
+
+    .gif-modal-body {
+      padding: 12px 14px;
+    }
+
+    .gif-frame {
+      padding: 6px;
+    }
+
+    .gif-styles {
+      max-height: calc(100dvh - 210px);
+    }
+
+    .gif-modal-footer {
+      padding: 8px 14px;
+    }
   }
 `;
 
