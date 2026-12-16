@@ -32,7 +32,7 @@ function StringsCale() {
     uploadTextIndicator: "Arrastra el archivo o",
     uploadImageButton: "Subir archivo",
     sendRequest: "Enviar solicitud",
-    subtitleHeader: "CENTRO DE ESTUDIOS DE IDIOMAS",
+    subtitleHeader: "CENTRO DE ESTUDIO DE IDIOMAS CULIACÁN",
     titleWelcomeCale:
       "¡BIENVENIDO AL CENTRO DE AUTO APRENDIZAJE DE LENGUAS EXTRANJERAS!",
     bodyWelcomeCale:
@@ -54,11 +54,11 @@ function StringsCale() {
     importantPoints6:
       "Leé cuidadosamente cada actividad, en ella se te indica lo que realizarás y la evidencia que tienes que subir.",
     importantPoints7:
-      "Si tienes alguna duda sobre las actividades, escríbenos a este correo o por medio de Classroom y la resolveremos junt@s.",
+      "Si tienes alguna duda sobre las actividades, escríbenos a este correo y la resolveremos junt@s.",
     importantPoints8:
       "Se recomienda hacerlas en el orden presentado, más no es indispensable, así como enviar sus evidencias hechas a mano o computadora.",
     importantPoints9:
-      "En caso de que no puedas completar las actividades en el tiempo establecido, deberás enviar un correo a este correo o por medio de Classroom para solicitar una extensión de tiempo.",
+      "En caso de que no puedas completar las actividades en el tiempo establecido, deberás enviar un correo para solicitar una extensión de tiempo.",
     navHome: "Inicio",
     navExercises: "Bitácora de Ejercicios",
     navRule: "Reglamento CALE",
@@ -69,9 +69,9 @@ function StringsCale() {
     exerciseCardInstruction:
       "Descarga los pdf dentro de la bitácora de ejercicios para seguir las instrucciones de cada ejercicio.",
     registrationRequestSent: "Petición de inscripción enviada",
-    requestIndication: "Recibirás un correo confirmando tu solicitud.",
+    requestIndication: "Inicie sesión con tus datos registrados para verificar el estado de tu solicitud.",
     requestIndicationError:
-      "En caso de cualquier error se le notificara por correo y necesitara reenviar la petición.",
+      "En caso de cualquier error se mostrara en el mensaje de inicio de sesión y necesitara presentarse de forma presencial a C.A.L.E.",
     navActivities: "Actividades",
     navRequests: "Peticiones",
     titleRequests: "Peticiones de Registro",
