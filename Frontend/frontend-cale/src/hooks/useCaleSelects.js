@@ -4,7 +4,7 @@ export function useCaleSelects() {
   const levelOptions = [
     { label: "9", value: "9" },
     { label: "10", value: "10" },
-    { label: "Intensivo", value: "Intensivo" },
+    { label: "Intensivo 5", value: "Intensivo 5" },
     { label: "Egresado", value: "Egresado" },
   ];
 
