@@ -138,6 +138,8 @@ function App() {
               <div>
                 <InputFormCale
                   type="text"
+                  inputMode="numeric"
+                  maxLength={8}
                   name="accountnumber"
                   id="input-accountnumber"
                   placeholder={strings.placeHolderStudentAccountNumber}
@@ -152,7 +154,9 @@ function App() {
 
               <div>
                 <InputFormCale
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   name="telephonenumber"
                   id="input-telephonenumber"
                   placeholder={strings.placeHolderStudentTelephoneNumber}
@@ -167,7 +171,9 @@ function App() {
 
               <div>
                 <InputFormCale
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={2}
                   name="age"
                   id="input-age"
                   placeholder={strings.placeHolderStudentAge}

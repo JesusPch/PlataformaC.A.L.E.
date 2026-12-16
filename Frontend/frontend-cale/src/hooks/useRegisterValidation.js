@@ -1,6 +1,13 @@
 import { useState } from "react";
 
 const MAX_RECEIPT_SIZE_BYTES = 5 * 1024 * 1024;
+const DIGIT_LIMITS = {
+  accountnumber: 8,
+  telephonenumber: 10,
+  age: 2,
+};
+const ALLOWED_EMAIL_REGEX =
+  /^[^\s@]+@(gmail\.com|info\.uas\.edu\.mx|outlook\.(com|es)|hotmail\.(com|es))$/i;
 
 export function useRegisterValidation(onSuccess = () => {}) {
   const [formData, setFormData] = useState({
@@ -22,9 +29,14 @@ export function useRegisterValidation(onSuccess = () => {}) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    const digitLimit = DIGIT_LIMITS[name];
+    const nextValue = digitLimit
+      ? value.replace(/\D/g, "").slice(0, digitLimit)
+      : value;
+
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: nextValue,
     }));
     setSubmitError("");
 
@@ -78,18 +90,34 @@ export function useRegisterValidation(onSuccess = () => {}) {
     });
 
     if (formData.email) {
+      const trimmedEmail = formData.email.trim();
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email.trim())) {
+      if (!emailRegex.test(trimmedEmail)) {
         newErrors.email = "Ingresa un correo electrónico válido";
+        isValid = false;
+      } else if (!ALLOWED_EMAIL_REGEX.test(trimmedEmail)) {
+        newErrors.email =
+          "Solo se aceptan correos @gmail.com, @info.uas.edu.mx, @outlook.com/.es o @hotmail.com/.es";
         isValid = false;
       }
     }
 
     if (formData.accountnumber) {
-      const accountRegex = /^\d+$/;
-      if (!accountRegex.test(formData.accountnumber)) {
+      if (!/^\d+$/.test(formData.accountnumber)) {
         newErrors.accountnumber =
           "El número de cuenta solo debe contener números";
+        isValid = false;
+      } else if (formData.accountnumber.length > DIGIT_LIMITS.accountnumber) {
+        newErrors.accountnumber =
+          "El número de cuenta no debe exceder 8 dígitos";
+        isValid = false;
+      }
+    }
+
+    if (formData.telephonenumber) {
+      if (!/^\d{10}$/.test(formData.telephonenumber)) {
+        newErrors.telephonenumber =
+          "El número de teléfono debe tener 10 dígitos";
         isValid = false;
       }
     }
@@ -103,9 +131,11 @@ export function useRegisterValidation(onSuccess = () => {}) {
 
     if (
       formData.age &&
-      (!Number.isInteger(Number(formData.age)) || Number(formData.age) < 1)
+      (!/^\d{1,2}$/.test(formData.age) ||
+        Number(formData.age) < 1 ||
+        Number(formData.age) > 99)
     ) {
-      newErrors.age = "Ingresa una edad válida";
+      newErrors.age = "Ingresa una edad válida (máximo 2 dígitos)";
       isValid = false;
     }
 

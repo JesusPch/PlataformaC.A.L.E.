@@ -30,6 +30,28 @@ function LogIn() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isAdminLogin = loginRole === "administrador";
+
+  const handleRoleChange = (event) => {
+    const nextRole = event.target.value;
+    setLoginRole(nextRole);
+    if (nextRole !== "administrador") {
+      setIdentifier((prev) => prev.replace(/\D/g, "").slice(0, 8));
+    }
+    if (error) {
+      setError("");
+    }
+  };
+
+  const handleIdentifierChange = (event) => {
+    const { value } = event.target;
+    setIdentifier(
+      isAdminLogin ? value : value.replace(/\D/g, "").slice(0, 8),
+    );
+    if (error) {
+      setError("");
+    }
+  };
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -37,6 +59,11 @@ function LogIn() {
 
     if (!loginRole) {
       setError("Selecciona el tipo de cuenta.");
+      return;
+    }
+
+    if (!isAdminLogin && !/^\d{1,8}$/.test(identifier.trim())) {
+      setError("El número de cuenta debe contener solo números (máximo 8 dígitos).");
       return;
     }
 
@@ -147,7 +174,7 @@ function LogIn() {
                   id="alumnos"
                   value="alumno"
                   checked={loginRole === "alumno"}
-                  onChange={(event) => setLoginRole(event.target.value)}
+                  onChange={handleRoleChange}
                 />
                 <LabelToggleButton htmlFor="alumnos"></LabelToggleButton>
               </ToggleButtonContainer>
@@ -162,20 +189,22 @@ function LogIn() {
                   id="administrador"
                   value="administrador"
                   checked={loginRole === "administrador"}
-                  onChange={(event) => setLoginRole(event.target.value)}
+                  onChange={handleRoleChange}
                 />
                 <LabelToggleButton htmlFor="administrador"></LabelToggleButton>
               </ToggleButtonContainer>
             </div>
             <InputFormCale
               placeholder={
-                loginRole === "administrador"
+                isAdminLogin
                   ? "No. de empleado"
                   : strings.placeHolderStudentAccountNumber
               }
               className="input"
               value={identifier}
-              onChange={(event) => setIdentifier(event.target.value)}
+              onChange={handleIdentifierChange}
+              inputMode={isAdminLogin ? "text" : "numeric"}
+              maxLength={isAdminLogin ? undefined : 8}
               autoComplete="username"
               required
             />
